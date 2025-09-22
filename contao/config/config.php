@@ -49,7 +49,7 @@ array_insert($GLOBALS['TL_CTE']['media'], sizeof($GLOBALS['TL_CTE']['media']), a
 /**
  * Backend form fields
  */
-$GLOBALS['BE_FFL']['mapSize'] = 'delahaye\googlemaps\MapSizeWidget';
+$GLOBALS['BE_FFL']['mapSize'] = 'ContaoGraveyard\GoogleMapsBundle\widgets\MapSizeWidget';
 
 /**
  * Register models
