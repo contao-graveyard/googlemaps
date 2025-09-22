@@ -2,15 +2,6 @@
 
 declare(strict_types=1);
 
-/**
- * dlh_googlemaps
- * Extension for Contao Open Source CMS (contao.org).
- *
- * Copyright (c) 2014 de la Haye
- *
- * @see    http://delahaye.de
- * @license http://www.gnu.org/licenses/lgpl-3.0.html LGPL
- */
 use Contao\Backend;
 use Contao\BackendUser;
 use Contao\CoreBundle\Monolog\ContaoContext;
@@ -664,13 +655,6 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements'] = [
     ],
 ];
 
-/**
- * Class tl_dlh_googlemaps_elements.
- *
- * Provide miscellaneous methods that are used by the data configuration array.
- *
- * @copyright  Christian de la Haye 2010
- */
 class tl_dlh_googlemaps_elements extends Backend
 {
     /**

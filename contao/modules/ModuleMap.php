@@ -2,21 +2,7 @@
 
 declare(strict_types=1);
 
-/**
- * dlh_googlemaps
- * Extension for Contao Open Source CMS (contao.org).
- *
- * Copyright (c) 2014 de la Haye
- *
- * @see    http://delahaye.de
- * @license http://www.gnu.org/licenses/lgpl-3.0.html LGPL
- */
-
-/**
- * Run in a custom namespace, so the class can be replaced.
- */
-
-namespace delahaye\googlemaps;
+namespace ContaoGraveyard\GoogleMapsBundle;
 
 use Contao\BackendTemplate;
 use Contao\Config;
@@ -27,12 +13,6 @@ use Contao\StringUtil;
 use Contao\System;
 use Symfony\Component\HttpFoundation\Request;
 
-/**
- * Class ModuleMap.
- *
- * Front end module for a Google map.
- * @copyright  2014 de la Haye
- */
 class ModuleMap extends Module
 {
     /**

@@ -5,20 +5,9 @@ declare(strict_types=1);
 use Contao\ArrayUtil;
 use ContaoGraveyard\GoogleMapsBundle\widgets\MapSizeWidget;
 
-/**
- * dlh_googlemaps
- * Extension for Contao Open Source CMS (contao.org).
- *
- * Copyright (c) 2014 de la Haye
- *
- * @see    http://delahaye.de
- * @license http://www.gnu.org/licenses/lgpl-3.0.html LGPL
- */
-
 /*
  * Add back end modules
  */
-
 ArrayUtil::arrayInsert($GLOBALS['BE_MOD']['content'], count($GLOBALS['BE_MOD']['content']), [
     'dlh_googlemaps' => [
         'tables' => ['tl_dlh_googlemaps', 'tl_dlh_googlemaps_elements'],

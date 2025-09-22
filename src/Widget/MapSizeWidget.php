@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ContaoGraveyard\GoogleMapsBundle\widgets;
+namespace ContaoGraveyard\GoogleMapsBundle\Widget;
 
 use Contao\ImageSize;
 

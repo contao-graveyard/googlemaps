@@ -2,21 +2,7 @@
 
 declare(strict_types=1);
 
-/**
- * dlh_googlemaps
- * Extension for Contao Open Source CMS (contao.org).
- *
- * Copyright (c) 2014 de la Haye
- *
- * @see    http://delahaye.de
- * @license http://www.gnu.org/licenses/lgpl-3.0.html LGPL
- */
-
-/**
- * Run in a custom namespace, so the class can be replaced.
- */
-
-namespace ContaoGraveyard\GoogleMapsBundle\widgets;
+namespace ContaoGraveyard\GoogleMapsBundle\Widget;
 
 use Contao\Cache;
 use Contao\DataContainer;
@@ -30,12 +16,6 @@ use Contao\System;
 use Contao\Versions;
 use Contao\Widget;
 
-/**
- * Class CoordsWizard.
- *
- * Based on the ListWizard class by Leo Feyer.
- * @copyright  Leo Feyer 2005-2014
- */
 class dlhCoordsWizard extends Widget
 {
     /**
