@@ -12,12 +12,9 @@ use Contao\Image;
 use Contao\Input;
 use Contao\StringUtil;
 use Contao\System;
-use delahaye\GeoCode;
+use ContaoGraveyard\GoogleMapsBundle\GeoCode;
 use Psr\Log\LogLevel;
 
-/*
- * Table tl_dlh_googlemaps
- */
 $GLOBALS['TL_DCA']['tl_dlh_googlemaps'] = [
     // Config
     'config' => [
@@ -79,7 +76,7 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps'] = [
                 'label' => &$GLOBALS['TL_LANG']['tl_dlh_googlemaps']['delete'],
                 'href' => 'act=delete',
                 'icon' => 'delete.gif',
-                'attributes' => 'onclick="if (!confirm(\'' . $GLOBALS['TL_LANG']['MSC']['deleteConfirm'] . '\')) return false; Backend.getScrollOffset();"',
+                'attributes' => 'onclick="if (!confirm(\'' . ($GLOBALS['TL_LANG']['MSC']['deleteConfirm'] ?? null) . '\')) return false; Backend.getScrollOffset();"',
             ],
             'show' => [
                 'label' => &$GLOBALS['TL_LANG']['tl_dlh_googlemaps']['show'],
@@ -165,7 +162,7 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps'] = [
             'filter' => true,
             'sorting' => true,
             'inputType' => 'select',
-            'options' => $this->getCountries(),
+            'options_callback' => static fn () => array_change_key_case(System::getContainer()->get('contao.intl.countries')->getCountries()),
             'eval' => [
                 'includeBlankOption' => true,
                 'tl_class' => 'w50',
@@ -229,7 +226,6 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps'] = [
         'staticMapNoscript' => [
             'label' => &$GLOBALS['TL_LANG']['tl_dlh_googlemaps']['staticMapNoscript'],
             'exclude' => true,
-            'default' => false,
             'inputType' => 'checkbox',
             'default' => '1',
             'eval' => [
@@ -579,13 +575,6 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps'] = [
     ],
 ];
 
-/**
- * Class tl_dlh_googlemaps.
- *
- * Provide miscellaneous methods that are used by the data configuration array.
- *
- * @copyright  2014 de la Haye
- */
 class tl_dlh_googlemaps extends Backend
 {
     /**
@@ -593,19 +582,17 @@ class tl_dlh_googlemaps extends Backend
      */
     public function __construct()
     {
+        parent::__construct();
         $this->import(BackendUser::class, 'User');
     }
 
-    /**
-     * Check permissions to edit table tl_googlemaps.
-     */
     public function checkPermission(): void
     {
         if ($this->User->isAdmin) {
             return;
         }
         // Set root IDs
-        if (!is_array($this->User->dlh_googlemapss) || empty($this->User->dlh_googlemapss)) {
+        if (!is_array($this->User->dlh_googlemapss) || $this->User->dlh_googlemapss === []) {
             $root = [0];
         } else {
             $root = $this->User->dlh_googlemapss;
@@ -613,7 +600,7 @@ class tl_dlh_googlemaps extends Backend
         $GLOBALS['TL_DCA']['tl_dlh_googlemaps']['list']['sorting']['root'] = $root;
         // Check permissions to add Maps
         if (!$this->User->hasAccess('create', 'dlh_googlemapsp')) {
-            $GLOBALS['TL_DCA']['tl_dlh_googlemaps']['config']['closed'] = true;
+            $GLOBALS['TL_DCA']['tl_dlh_googlemaps']['config']['closed'] = \true;
         }
 
         // Check current action
@@ -629,12 +616,17 @@ class tl_dlh_googlemaps extends Backend
                     if (is_array($arrNew['tl_dlh_googlemaps']) && in_array(Input::get('id'), $arrNew['tl_dlh_googlemaps'], true)) {
                         // Add permissions on user level
                         if ($this->User->inherit !== 'group') {
-                            $objUser = $this->Database->prepare('SELECT dlh_googlemapss, dlh_googlemapsp FROM tl_user WHERE id=?')->limit(1)->execute($this->User->id);
+                            $objUser = $this->Database->prepare('SELECT dlh_googlemapss, dlh_googlemapsp FROM tl_user WHERE id=?')
+->limit(1)
+->execute($this->User->id)
+                            ;
                             $arrDlh_googlemapsp = StringUtil::deserialize($objUser->dlh_googlemapsp);
                             if (is_array($arrDlh_googlemapsp) && in_array('create', $arrDlh_googlemapsp, true)) {
                                 $arrDlh_googlemapss = StringUtil::deserialize($objUser->dlh_googlemapss);
                                 $arrDlh_googlemapss[] = Input::get('id');
-                                $this->Database->prepare('UPDATE tl_user SET dlh_googlemapss=? WHERE id=?')->execute(serialize($arrDlh_googlemapss), $this->User->id);
+                                $this->Database->prepare('UPDATE tl_user SET dlh_googlemapss=? WHERE id=?')
+->execute(serialize($arrDlh_googlemapss), $this->User->id)
+                                ;
                             }
                         }
                         // Add permissions on group level
@@ -646,7 +638,9 @@ class tl_dlh_googlemaps extends Backend
                                 if (is_array($arrDlh_googlemapsp) && in_array('create', $arrDlh_googlemapsp, true)) {
                                     $arrDlh_googlemapss = StringUtil::deserialize($objGroup->dlh_googlemapss);
                                     $arrDlh_googlemapss[] = Input::get('id');
-                                    $this->Database->prepare('UPDATE tl_user_group SET dlh_googlemapss=? WHERE id=?')->execute(serialize($arrDlh_googlemapss), $objGroup->id);
+                                    $this->Database->prepare('UPDATE tl_user_group SET dlh_googlemapss=? WHERE id=?')
+->execute(serialize($arrDlh_googlemapss), $objGroup->id)
+                                    ;
                                 }
                             }
                         }
@@ -664,8 +658,8 @@ class tl_dlh_googlemaps extends Backend
                         LogLevel::ERROR,
                         'Not enough permissions to ' . Input::get('act') . ' Map ID "' . Input::get('id') . '"',
                         [
-                                'contao' => new ContaoContext(__METHOD__, ContaoContext::ERROR),
-                            ],
+                            'contao' => new ContaoContext(__METHOD__, ContaoContext::ERROR),
+                        ],
                     );
                     $this->redirect('contao/main.php?act=error');
                 }
@@ -682,13 +676,13 @@ class tl_dlh_googlemaps extends Backend
                 $this->Session->setData($session);
                 break;
             default:
-                if (strlen(Input::get('act'))) {
+                if ((string) Input::get('act') !== '') {
                     System::getContainer()->get('monolog.logger.contao')->log(
                         LogLevel::ERROR,
                         'Not enough permissions to ' . Input::get('act') . ' Maps',
                         [
-                                'contao' => new ContaoContext(__METHOD__, ContaoContext::ERROR),
-                            ],
+                            'contao' => new ContaoContext(__METHOD__, ContaoContext::ERROR),
+                        ],
                     );
                     $this->redirect('contao/main.php?act=error');
                 }
@@ -699,27 +693,22 @@ class tl_dlh_googlemaps extends Backend
     /**
      * Return the edit header button.
      *
-     * @param array  $row
-     * @param string $href
      * @param string $label
      * @param string $title
      * @param string $icon
-     * @param string $attributes
-     *
-     * @return string
      */
-    public function editHeader($row, $href, $label, $title, $icon, $attributes)
+    public function editHeader(array $row, string $href, $label, $title, $icon, string $attributes): string
     {
         return $this->User->isAdmin || count(preg_grep('/^tl_dlh_googlemaps::/', $this->User->alexf)) > 0
             ? '<a href="' . $this->addToUrl($href . '&amp;id=' . $row['id']) . '" title="' . StringUtil::specialchars($title) . '"' . $attributes . '>' . Image::getHtml($icon, $label)
               . '</a> '
             : Image::getHtml(
-                preg_replace('/\.gif$/i', '_.gif', $icon),
+                preg_replace('/\.gif$/i', '_.gif', (string) $icon),
             ) . ' ';
     }
 
     /**
-     * Get geo coodinates drom address.
+     * Get geo coordinates from address.
      *
      * @param string $varValue
      * @param object $dc
@@ -732,11 +721,9 @@ class tl_dlh_googlemaps extends Backend
     }
 
     /**
-     * @param array $arrRow
-     *
-     * @return string
+     * List records.
      */
-    public function listRecords($arrRow)
+    public function listRecords(array $arrRow): string
     {
         $return = '<strong>' . $arrRow['title'] . '</strong>';
         if ($arrRow['center'] && $arrRow['zoom'] && $arrRow['mapTypeId']) {

@@ -56,7 +56,7 @@ class ContentMap extends ContentElement
 
         // Contao framework sets images to max-width 100%, which collides with Google's CSS
         if (!$this->dlh_googlemap_nocss) {
-            Googlemap::CssInjection();
+            GoogleMap::CssInjection();
         }
 
         // get the map data
@@ -67,7 +67,7 @@ class ContentMap extends ContentElement
             'privacy' => $this->dlh_googlemap_privacy,
         ];
 
-        $arrMap = Googlemap::getMapData($this->dlh_googlemap, $objPage->outputFormat, $arrParams);
+        $arrMap = GoogleMap::getMapData($this->dlh_googlemap, $objPage->outputFormat, $arrParams);
 
         // static map
         if ($this->dlh_googlemap_static) {

@@ -8,26 +8,14 @@ use Contao\Image;
 use Contao\Input;
 use Contao\StringUtil;
 use Contao\System;
-use delahaye\googlemaps\MapModel;
+use ContaoGraveyard\GoogleMapsBundle\Model\MapModel;
 
-/*
- * add palettes
- */
 $GLOBALS['TL_DCA']['tl_module']['palettes']['__selector__'][] = 'dlh_googlemap_static';
 $GLOBALS['TL_DCA']['tl_module']['palettes']['__selector__'][] = 'dlh_googlemap_protected';
-$GLOBALS['TL_DCA']['tl_module']['palettes']['dlh_googlemaps'] =
-    '{title_legend},name,headline,type;{map_legend},dlh_googlemap,dlh_googlemap_size,dlh_googlemap_zoom,dlh_googlemap_protected,dlh_googlemap_static,dlh_googlemap_nocss,dlh_googlemap_tabs;{template_legend:collapsed},dlh_googlemap_template;{protected_legend:collapsed},protected;{expert_legend:collapsed},guests,cssID,space';
-
-/*
- * add subpalettes
- */
+$GLOBALS['TL_DCA']['tl_module']['palettes']['dlh_googlemaps'] = '{title_legend},name,headline,type;{map_legend},dlh_googlemap,dlh_googlemap_size,dlh_googlemap_zoom,dlh_googlemap_protected,dlh_googlemap_static,dlh_googlemap_nocss,dlh_googlemap_tabs;{template_legend:collapsed},dlh_googlemap_template;{protected_legend:collapsed},protected;{expert_legend:collapsed},guests,cssID,space';
 
 $GLOBALS['TL_DCA']['tl_module']['subpalettes']['dlh_googlemap_static'] = 'dlh_googlemap_url,dlh_googlemap_target,dlh_googlemap_linkTitle,dlh_googlemap_rel';
 $GLOBALS['TL_DCA']['tl_module']['subpalettes']['dlh_googlemap_protected'] = 'dlh_googlemap_privacy';
-
-/*
- * add fields
- */
 
 $GLOBALS['TL_DCA']['tl_module']['fields']['dlh_googlemap'] = [
     'label' => &$GLOBALS['TL_LANG']['tl_module']['dlh_googlemap'],
@@ -168,7 +156,6 @@ $GLOBALS['TL_DCA']['tl_module']['fields']['dlh_googlemap_rel'] = [
 $GLOBALS['TL_DCA']['tl_module']['fields']['dlh_googlemap_protected'] = [
     'label' => &$GLOBALS['TL_LANG']['tl_content']['dlh_googlemap_protected'],
     'exclude' => true,
-    'default' => false,
     'inputType' => 'checkbox',
     'default' => '',
     'eval' => [
@@ -219,12 +206,7 @@ class tl_module_dlh_googlemaps extends Backend
         }
 
         while ($objMaps->next()) {
-            $return[$objMaps->id] = sprintf(
-                '%s <a href="contao/main.php?do=dlh_googlemaps&act=edit&popup=1&id=%s&rt=%s"><img src="system/themes/default/images/edit.gif" width="12" height="12"></a>',
-                $objMaps->title,
-                $objMaps->id,
-                System::getContainer()->get('contao.csrf.token_manager')->getDefaultTokenValue(),
-            );
+            $return[$objMaps->id] = sprintf('%s <a href="contao/main.php?do=dlh_googlemaps&act=edit&popup=1&id=%s&rt=%s"><img src="system/themes/default/images/edit.gif" width="12" height="12"></a>', $objMaps->title, $objMaps->id, System::getContainer()->get('contao.csrf.token_manager')->getDefaultTokenValue());
         }
 
         return $return;
@@ -232,17 +214,15 @@ class tl_module_dlh_googlemaps extends Backend
 
     /**
      * Return the link picker wizard.
-     *
-     * @return string
      */
-    public function pagePicker(DataContainer $dc)
+    public function pagePicker(DataContainer $dc): string
     {
         return ' <a href="contao/page.php?do=' . Input::get('do') . '&amp;table=' . $dc->table . '&amp;field=' . $dc->field . '&amp;value=' . str_replace(
             ['{{link_url::', '}}'],
             '',
-            $dc->value,
+            (string) $dc->value,
         ) . '" title="' . StringUtil::specialchars($GLOBALS['TL_LANG']['MSC']['pagepicker']) . '" onclick="Backend.getScrollOffset();Backend.openModalSelector({\'width\':765,\'title\':\''
-               . StringUtil::specialchars(str_replace("'", "\\'", $GLOBALS['TL_LANG']['MOD']['page'][0])) . '\',\'url\':this.href,\'id\':\'' . $dc->field . '\',\'tag\':\'ctrl_' . $dc->field
+               . StringUtil::specialchars(str_replace("'", "\\'", (string) $GLOBALS['TL_LANG']['MOD']['page'][0])) . '\',\'url\':this.href,\'id\':\'' . $dc->field . '\',\'tag\':\'ctrl_' . $dc->field
                . (Input::get('act') === 'editAll' ? '_' . $dc->id : '') . '\',\'self\':this});return false">' . Image::getHtml(
                    'pickpage.gif',
                    $GLOBALS['TL_LANG']['MSC']['pagepicker'],

@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Contao\Backend;
-use Contao\BackendUser;
 use Contao\CoreBundle\Monolog\ContaoContext;
 use Contao\DataContainer;
 use Contao\DC_Table;
@@ -12,19 +11,13 @@ use Contao\Input;
 use Contao\StringUtil;
 use Contao\System;
 use Contao\Versions;
-use delahaye\GeoCode;
-use delahaye\googlemaps\ElementModel;
-use delahaye\googlemaps\MapModel;
+use ContaoGraveyard\GoogleMapsBundle\GeoCode;
+use ContaoGraveyard\GoogleMapsBundle\Model\ElementModel;
+use ContaoGraveyard\GoogleMapsBundle\Model\MapModel;
 use Psr\Log\LogLevel;
 
-/*
- * Load tl_content language file
- */
 $this->loadLanguageFile('tl_content');
 
-/*
- * Table tl_dlh_googlemaps_elements
- */
 $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements'] = [
     // Config
     'config' => [
@@ -78,7 +71,7 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements'] = [
                 'label' => &$GLOBALS['TL_LANG']['tl_dlh_googlemaps_elements']['delete'],
                 'href' => 'act=delete',
                 'icon' => 'delete.gif',
-                'attributes' => 'onclick="if (!confirm(\'' . $GLOBALS['TL_LANG']['MSC']['deleteConfirm'] . '\')) return false; Backend.getScrollOffset();"',
+                'attributes' => 'onclick="if (!confirm(\'' . ($GLOBALS['TL_LANG']['MSC']['deleteConfirm'] ?? null) . '\')) return false; Backend.getScrollOffset();"',
             ],
             'toggle' => [
                 'label' => &$GLOBALS['TL_LANG']['tl_dlh_googlemaps_elements']['toggle'],
@@ -198,7 +191,7 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements'] = [
             'exclude' => true,
             'filter' => true,
             'inputType' => 'select',
-            'options' => $this->getCountries(),
+            'options_callback' => static fn () => array_change_key_case(System::getContainer()->get('contao.intl.countries')->getCountries()),
             'eval' => [
                 'includeBlankOption' => true,
                 'tl_class' => 'w50',
@@ -283,7 +276,7 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements'] = [
                 'fieldType' => 'radio',
                 'filesOnly' => true,
                 'extensions' => 'gif,jpg,jpeg,png',
-                'mandatory' => true,
+                'mandatory' => \true,
                 'tl_class' => 'clr',
             ],
             'sql' => 'binary(16) NULL',
@@ -296,7 +289,7 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements'] = [
                 'fieldType' => 'radio',
                 'filesOnly' => true,
                 'extensions' => 'gif,jpg,jpeg,png,svg,svgz',
-                'mandatory' => true,
+                'mandatory' => \true,
                 'tl_class' => 'clr',
             ],
             'sql' => 'binary(16) NULL',
@@ -350,7 +343,7 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements'] = [
                 'files' => true,
                 'extensions' => 'gif,jpg,jpeg,png,svg,svgz',
                 'tl_class' => 'clr',
-                'mandatory' => true,
+                'mandatory' => \true,
             ],
             'sql' => 'binary(16) NULL',
         ],
@@ -427,6 +420,7 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements'] = [
             'eval' => [
                 'rgxp' => 'prcnt',
                 'mandatory' => true,
+                'tl_class' => 'w50',
             ],
             'sql' => "varchar(255) NOT NULL default ''",
         ],
@@ -619,7 +613,6 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements'] = [
             'label' => &$GLOBALS['TL_LANG']['tl_dlh_googlemaps_elements']['kmlScreenOverlays'],
             'exclude' => true,
             'filter' => true,
-            'default' => false,
             'default' => true,
             'eval' => [
                 'tl_class' => 'm12',
@@ -634,10 +627,8 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements'] = [
             'default' => false,
             'inputType' => 'checkbox',
             'eval' => [
-                'tl_class' => 'm12',
-            ],
-            'eval' => [
                 'doNotCopy' => true,
+                'tl_class' => 'm12',
             ],
             'sql' => "char(1) NOT NULL default ''",
         ],
@@ -662,15 +653,15 @@ class tl_dlh_googlemaps_elements extends Backend
      */
     public function __construct()
     {
+        parent::__construct();
+
         $this->import(BackendUser::class, 'User');
     }
 
     /**
      * Add a link to the coordinates items import wizard.
-     *
-     * @return string
      */
-    public function coordsImportWizard()
+    public function coordsImportWizard(): string
     {
         return ' <a href="' . $this->addToUrl('key=list') . '" title="' . StringUtil::specialchars($GLOBALS['TL_LANG']['MSC']['lw_import'][1]) . '" onclick="Backend.getScrollOffset()">'
                . Image::getHtml('tablewizard.gif', $GLOBALS['TL_LANG']['MSC']['tw_import'][0], 'style="vertical-align:text-bottom"') . '</a>';
@@ -678,12 +669,8 @@ class tl_dlh_googlemaps_elements extends Backend
 
     /**
      * List records.
-     *
-     * @param array $arrRow
-     *
-     * @return string
      */
-    public function listElements($arrRow)
+    public function listElements(array $arrRow): string
     {
         $key = $arrRow['published'] ? 'published' : 'unpublished';
 
@@ -716,18 +703,13 @@ class tl_dlh_googlemaps_elements extends Backend
     /**
      * Return the "toggle visibility" button.
      *
-     * @param array  $row
-     * @param string $href
      * @param string $label
      * @param string $title
      * @param string $icon
-     * @param string $attributes
-     *
-     * @return string
      */
-    public function toggleIcon($row, $href, $label, $title, $icon, $attributes)
+    public function toggleIcon(array $row, string $href, $label, $title, $icon, string $attributes): string
     {
-        if (strlen((string) Input::get('tid'))) {
+        if (Input::get('tid') !== '') {
             $this->toggleVisibility(Input::get('tid'), Input::get('state') === 1);
             $this->redirect($this->getReferer());
         }
@@ -749,10 +731,9 @@ class tl_dlh_googlemaps_elements extends Backend
     /**
      * Disable/enable an element.
      *
-     * @param int  $intId
      * @param bool $blnVisible
      */
-    public function toggleVisibility($intId, $blnVisible): void
+    public function toggleVisibility(string $intId, $blnVisible): void
     {
         // Check permissions to publish
         if (!$this->User->isAdmin && !$this->User->hasAccess('tl_dlh_googlemaps_elements::published', 'alexf')) {
@@ -760,8 +741,8 @@ class tl_dlh_googlemaps_elements extends Backend
                 LogLevel::ERROR,
                 'Not enough permissions to publish/unpublish GM Element ID "' . $intId . '"',
                 [
-                        'contao' => new ContaoContext(__METHOD__, ContaoContext::ERROR),
-                    ],
+                    'contao' => new ContaoContext(__METHOD__, ContaoContext::ERROR),
+                ],
             );
             $this->redirect('contao/main.php?act=error');
         }
@@ -789,8 +770,8 @@ class tl_dlh_googlemaps_elements extends Backend
             LogLevel::INFO,
             'A new version of record "tl_dlh_googlemaps_elements.id=' . $intId . '" has been created' . $this->getParentEntries('tl_dlh_googlemaps', $intId),
             [
-                    'contao' => new ContaoContext(__METHOD__, ContaoContext::GENERAL),
-                ],
+                'contao' => new ContaoContext(__METHOD__, ContaoContext::GENERAL),
+            ],
         );
     }
 
@@ -806,7 +787,7 @@ class tl_dlh_googlemaps_elements extends Backend
         if ($objElement && Input::get('act') === 'edit') {
             if ($objElement->type === 'MARKER') {
                 if ($objElement->markerType === 'SIMPLE') {
-                    $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['fields']['fillColor']['eval']['mandatory'] = false;
+                    $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['fields']['fillColor']['eval']['mandatory'] = \false;
                     if ($objElement->markerAction === 'LINK') {
                         $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['palettes']['MARKERSIMPLE'] =
                             $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['palettes']['MARKERSIMPLELINK'];
@@ -850,16 +831,14 @@ class tl_dlh_googlemaps_elements extends Backend
 
     /**
      * Return the link picker wizard.
-     *
-     * @return string
      */
-    public function pagePicker(DataContainer $dc)
+    public function pagePicker(DataContainer $dc): string
     {
         return ' <a href="contao/page.php?do=' . Input::get('do') . '&amp;table=' . $dc->table . '&amp;field=' . $dc->field . '&amp;value=' . str_replace(
             ['{{link_url::', '}}'],
             '',
-            $dc->value,
-        ) . '" onclick="Backend.getScrollOffset();Backend.openModalSelector({\'width\':765,\'title\':\'' . StringUtil::specialchars(str_replace("'", "\\'", $GLOBALS['TL_LANG']['MOD']['page'][0])) . '\',\'url\':this.href,\'id\':\'' . $dc->field . '\',\'tag\':\'ctrl_' . $dc->field . (Input::get('act') === 'editAll' ? '_' . $dc->id : '')
+            (string) $dc->value,
+        ) . '" onclick="Backend.getScrollOffset();Backend.openModalSelector({\'width\':765,\'title\':\'' . StringUtil::specialchars(str_replace("'", "\\'", (string) $GLOBALS['TL_LANG']['MOD']['page'][0])) . '\',\'url\':this.href,\'id\':\'' . $dc->field . '\',\'tag\':\'ctrl_' . $dc->field . (Input::get('act') === 'editAll' ? '_' . $dc->id : '')
                . '\',\'self\':this});return false">' . Image::getHtml('pickpage.gif', $GLOBALS['TL_LANG']['MSC']['pagepicker'], 'style="vertical-align:top;cursor:pointer"')
                . '</a>';
     }

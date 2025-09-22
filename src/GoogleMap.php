@@ -13,19 +13,23 @@ use Contao\LayoutModel;
 use Contao\PageModel;
 use Contao\StringUtil;
 use Contao\System;
+use ContaoGraveyard\GoogleMapsBundle\Model\ElementModel;
+use ContaoGraveyard\GoogleMapsBundle\Model\MapModel;
 
-class Googlemap extends Frontend
+class GoogleMap extends Frontend
 {
-    protected static $arrMarkers = [];
+    protected static array $arrMarkers = [];
 
     /**
+     * Get instance.
+     *
      * @return object
      */
-    protected static $instance;
+    protected static GoogleMap|null $instance = null;
 
-    public static function getInstance()
+    public static function getInstance(): self
     {
-        if (self::$instance === null) {
+        if (!self::$instance instanceof self) {
             self::$instance = new self();
         }
 
@@ -35,11 +39,11 @@ class Googlemap extends Frontend
     /**
      * Get the map configuration.
      *
-     * @param int    $intMap
-     * @param string $strFormat
-     * @param array  $arrParams
+     * @param int        $intMap
+     * @param string     $strFormat
+     * @param bool|array $arrParams
      *
-     * @return array
+     * @return array|bool
      */
     public static function getMapData($intMap, $strFormat = '', $arrParams = false)
     {
@@ -71,7 +75,7 @@ class Googlemap extends Frontend
         $arrMap['language'] = $GLOBALS['TL_LANGUAGE'];
         $arrMap['mapSize'] = StringUtil::deserialize($arrMap['mapSize']);
         $arrMap['mapTypesAvailable'] = StringUtil::deserialize($arrMap['mapTypesAvailable']);
-        $arrMap['center'] = str_replace(' ', '', $arrMap['center']);
+        $arrMap['center'] = str_replace(' ', '', (string) $arrMap['center']);
         $arrMap['draggable'] = $arrMap['draggable'] ? 'true' : 'false';
         $arrMap['scrollwheel'] = $arrMap['scrollwheel'] ? 'true' : 'false';
         $arrMap['disableDoubleClickZoom'] = $arrMap['disableDoubleClickZoom'] ? 'true' : 'false';
@@ -101,8 +105,7 @@ class Googlemap extends Frontend
 
         // generate static map begin
         $arrMap['staticMap'] =
-            '<img src="https://maps.googleapis.com/maps/api/staticmap?center=' . $arrMap['center'] . '&amp;zoom=' . $arrMap['zoom']
-            . '&amp;maptype=' . strtolower((string) $arrMap['mapTypeId']) . '&amp;language=' . $arrMap['language'] . '&amp;size=';
+            '<img src="https://maps.googleapis.com/maps/api/staticmap?center=' . $arrMap['center'] . '&amp;zoom=' . $arrMap['zoom'] . '&amp;maptype=' . strtolower((string) $arrMap['mapTypeId']) . '&amp;language=' . $arrMap['language'] . '&amp;size=';
 
         if ($arrMap['mapSize'][2] === 'box') {
             $arrMap['staticMap'] .= (int) $arrMap['mapSize'][0] . 'x' . (int) $arrMap['mapSize'][1];
@@ -173,7 +176,7 @@ class Googlemap extends Frontend
     /**
      * Inject CSS.
      */
-    public static function cssInjection(): void
+    public static function CssInjection(): void
     {
         global $objPage;
 
@@ -182,28 +185,22 @@ class Googlemap extends Frontend
         $objLayout->framework = StringUtil::deserialize($objLayout->framework);
 
         if (\is_array($objLayout->framework) && \count($objLayout->framework) > 0) {
-            $GLOBALS['TL_FRAMEWORK_CSS'][] = 'system/modules/dlh_googlemaps/assets/frontend.css';
+            $GLOBALS['TL_FRAMEWORK_CSS'][] = 'bundles/contaogooglemaps/css/frontend.css';
         } else {
-            $GLOBALS['TL_CSS'][] = 'system/modules/dlh_googlemaps/assets/frontend.css';
+            $GLOBALS['TL_CSS'][] = 'bundles/contaogooglemaps/css/frontend.css';
         }
     }
 
     /**
      * Get the configuration and the parsed js-code of the map elements.
-     *
-     * @param int   $intMap
-     * @param int   $intCount
-     * @param array $arrElement
-     *
-     * @return array
      */
-    protected function getElementData($intMap, $intCount, $arrElement)
+    protected function getElementData(int $intMap, int $intCount, array $arrElement): array
     {
         $arrElement['id'] = $intMap . '_' . $intCount;
         $arrElement['title'] = addslashes((string) $arrElement['title']);
         $arrElement['linkTitle'] = addslashes((string) $arrElement['linkTitle']);
 
-        $arrElement['singleCoords'] = str_replace(' ', '', $arrElement['singleCoords']);
+        $arrElement['singleCoords'] = str_replace(' ', '', (string) $arrElement['singleCoords']);
 
         $arrElement['multiCoords'] = StringUtil::deserialize($arrElement['multiCoords']);
         if (\is_array($arrElement['multiCoords'])) {
@@ -269,18 +266,8 @@ class Googlemap extends Frontend
             $arrElement['infoWindowSize'] = \sprintf(' style="width:%spx;height:%spx;"', $tmpSize[0], $tmpSize[1]);
         }
 
-        $arrElement['routingAddress'] = str_replace(
-            '\"',
-            '"',
-            addslashes(
-                str_replace(
-                    '
-',
-                    '',
-                    $arrElement['routingAddress'],
-                ),
-            ),
-        );
+        $arrElement['routingAddress'] = str_replace('\"', '"', addslashes(str_replace('
+', '', (string) $arrElement['routingAddress'])));
         $arrElement['labels'] = $GLOBALS['TL_LANG']['dlh_googlemaps']['labels'];
 
         $arrElement['staticMapPart'] = '';
@@ -305,7 +292,7 @@ class Googlemap extends Frontend
                     );
 
                     foreach ($arrElement['multiCoords'] as $coords) {
-                        $arrElement['staticMapPart'] .= '|' . str_replace(' ', '', $coords);
+                        $arrElement['staticMapPart'] .= '|' . str_replace(' ', '', (string) $coords);
                     }
                 }
                 break;
@@ -316,9 +303,9 @@ class Googlemap extends Frontend
                     ) . '|fillcolor:0x' . $arrElement['fillColor'] . dechex($arrElement['fillOpacity'] * 255);
 
                     foreach ($arrElement['multiCoords'] as $coords) {
-                        $arrElement['staticMapPart'] .= '|' . str_replace(' ', '', $coords);
+                        $arrElement['staticMapPart'] .= '|' . str_replace(' ', '', (string) $coords);
                     }
-                    $arrElement['staticMapPart'] .= '|' . str_replace(' ', '', $arrElement['multiCoords'][0]);
+                    $arrElement['staticMapPart'] .= '|' . str_replace(' ', '', (string) $arrElement['multiCoords'][0]);
                 }
                 break;
         }
@@ -335,12 +322,8 @@ class Googlemap extends Frontend
 
     /**
      * Get the js-code for maps displayed in accordions or tabs.
-     *
-     * @param int $id
-     *
-     * @return string
      */
-    protected static function getTabsCode($id)
+    protected static function getTabsCode(int $id): string
     {
         $strCode = '
             function dlh_resetMap(){
@@ -353,7 +336,7 @@ class Googlemap extends Frontend
             ';
 
         foreach ($GLOBALS['TL_CONFIG']['dlh_googlemaps']['refresh'] as $strClass) {
-            $strVar = str_replace(' ', '_', $strClass);
+            $strVar = str_replace(' ', '_', (string) $strClass);
             $strVar = str_replace('-', '_', $strVar);
 
             $strCode .= '

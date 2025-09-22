@@ -19,8 +19,7 @@ class GeoCode
 
     public static function getInstance(): self
     {
-        if (!self::$instance instanceof self)
-        {
+        if (!self::$instance instanceof self) {
             self::$instance = new self();
         }
 
@@ -34,21 +33,16 @@ class GeoCode
      */
     public static function getCoordinates($strAddress, string $strCountry = 'de', string $strLang = 'de', $key = null): string
     {
-        if ($key === null)
-        {
+        if ($key === null) {
             $key = Config::get('dlh_googlemaps_apikey');
         }
 
-        if ($strAddress)
-        {
+        if ($strAddress) {
             $arrCoords = self::getInstance()->geoCode($strAddress, null, $strLang, $strCountry);
 
-            if ($arrCoords)
-            {
+            if ($arrCoords) {
                 $strValue = $arrCoords['lat'] . ',' . $arrCoords['lng'];
-            }
-            elseif (\function_exists('curl_init'))
-            {
+            } elseif (\function_exists('curl_init')) {
                 $strValue = self::geoCodeCurl($strAddress, $strCountry, $key);
             }
         }
@@ -67,28 +61,20 @@ class GeoCode
 
         $arrAddress = [];
 
-        foreach ($GLOBALS['dlh_geocode']['address']['fields_address'] as $strField)
-        {
-            if ($strIdParam)
-            {
-                if (!Input::$strAction($strIdParam))
-                {
+        foreach ($GLOBALS['dlh_geocode']['address']['fields_address'] as $strField) {
+            if ($strIdParam) {
+                if (!Input::$strAction($strIdParam)) {
                     // how Metamodels do it on creation, otherwise save twice to get coords
                     $arrAddress[] = Input::get('act') === 'create' ? Input::post(\sprintf($strField, 'b')) : '';
-                }
-                else
-                {
+                } else {
                     $arrAddress[] = Input::post(\sprintf($strField, Input::$strAction($strIdParam)));
                 }
-            }
-            else
-            {
+            } else {
                 $arrAddress[] = Input::post($strField);
             }
         }
 
-        if (trim(implode('', $arrAddress)) === '' || trim(implode('', $arrAddress)) === '0')
-        {
+        if (trim(implode('', $arrAddress)) === '' || trim(implode('', $arrAddress)) === '0') {
             return Input::post(\sprintf($GLOBALS['dlh_geocode']['address']['field_geocode'], Input::$strAction($strIdParam)));
         }
 
@@ -123,19 +109,16 @@ class GeoCode
     {
         $strGeoURL = 'https://maps.googleapis.com/maps/api/geocode/xml?address=' . str_replace(' ', '+', $strAddress) . ($strCountry !== '' && $strCountry !== '0' ? '&region=' . $strCountry : '');
 
-        if ($key !== null)
-        {
+        if ($key !== null) {
             $strGeoURL .= '&key=' . $key;
         }
 
         $curl = curl_init();
-        if ($curl && (curl_setopt($curl, CURLOPT_URL, $strGeoURL) && curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1) && curl_setopt($curl, CURLOPT_HEADER, 0)))
-        {
+        if ($curl && (curl_setopt($curl, CURLOPT_URL, $strGeoURL) && curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1) && curl_setopt($curl, CURLOPT_HEADER, 0))) {
             $curlVal = curl_exec($curl);
             curl_close($curl);
             $xml = new \SimpleXMLElement($curlVal);
-            if ($xml)
-            {
+            if ($xml) {
                 self::errorHandler($xml->status, $xml->error_message);
                 $strValue = $xml->result->geometry->location->lat . ',' . $xml->result->geometry->location->lng;
             }
@@ -149,15 +132,13 @@ class GeoCode
      */
     protected static function errorHandler(string|null $strStatus, string|null $strMessage): void
     {
-        if ($strStatus === null || $strStatus === '' || $strStatus === '0' || $strStatus === 'OK')
-        {
+        if ($strStatus === null || $strStatus === '' || $strStatus === '0' || $strStatus === 'OK') {
             return;
         }
 
         $arrErrorMessages = ['ZERO_RESULTS', 'OVER_QUERY_LIMIT', 'REQUEST_DENIED', 'INVALID_REQUEST'];
 
-        if (\in_array($strStatus, $arrErrorMessages, true))
-        {
+        if (\in_array($strStatus, $arrErrorMessages, true)) {
             Message::addError($strStatus . ($strMessage !== null && $strMessage !== '' && $strMessage !== '0' ? ' (' . $strMessage . ')' : ''));
         }
     }

@@ -4,29 +4,15 @@ declare(strict_types=1);
 
 use Contao\Backend;
 use Contao\DataContainer;
-use Contao\Image;
-use Contao\StringUtil;
 use Contao\System;
-use delahaye\googlemaps\MapModel;
+use ContaoGraveyard\GoogleMapsBundle\Model\MapModel;
 
-/*
- * add palettes
- */
 $GLOBALS['TL_DCA']['tl_content']['palettes']['__selector__'][] = 'dlh_googlemap_static';
 $GLOBALS['TL_DCA']['tl_content']['palettes']['__selector__'][] = 'dlh_googlemap_protected';
-$GLOBALS['TL_DCA']['tl_content']['palettes']['dlh_googlemaps'] =
-    '{type_legend},type,headline;{map_legend},dlh_googlemap,dlh_googlemap_size,dlh_googlemap_zoom,dlh_googlemap_protected,dlh_googlemap_static,dlh_googlemap_nocss,dlh_googlemap_tabs;{template_legend:collapsed},dlh_googlemap_template;{protected_legend:collapsed},protected;{expert_legend:collapsed},guests,cssID,space;{invisible_legend:collapsed},invisible,start,stop';
-
-/*
- * add subpalettes
- */
+$GLOBALS['TL_DCA']['tl_content']['palettes']['dlh_googlemaps'] = '{type_legend},type,headline;{map_legend},dlh_googlemap,dlh_googlemap_size,dlh_googlemap_zoom,dlh_googlemap_protected,dlh_googlemap_static,dlh_googlemap_nocss,dlh_googlemap_tabs;{template_legend:collapsed},dlh_googlemap_template;{protected_legend:collapsed},protected;{expert_legend:collapsed},guests,cssID,space;{invisible_legend:collapsed},invisible,start,stop';
 
 $GLOBALS['TL_DCA']['tl_content']['subpalettes']['dlh_googlemap_static'] = 'dlh_googlemap_url,target,linkTitle,rel';
 $GLOBALS['TL_DCA']['tl_content']['subpalettes']['dlh_googlemap_protected'] = 'dlh_googlemap_privacy';
-
-/*
- * add fields
- */
 
 $GLOBALS['TL_DCA']['tl_content']['fields']['dlh_googlemap'] = [
     'label' => &$GLOBALS['TL_LANG']['tl_content']['dlh_googlemap'],
@@ -133,7 +119,6 @@ $GLOBALS['TL_DCA']['tl_content']['fields']['dlh_googlemap_url'] = [
 $GLOBALS['TL_DCA']['tl_content']['fields']['dlh_googlemap_protected'] = [
     'label' => &$GLOBALS['TL_LANG']['tl_content']['dlh_googlemap_protected'],
     'exclude' => true,
-    'default' => false,
     'inputType' => 'checkbox',
     'default' => '',
     'eval' => [
@@ -158,23 +143,11 @@ $GLOBALS['TL_DCA']['tl_content']['fields']['dlh_googlemap_privacy'] = [
 
 class tl_content_dlh_googlemaps extends Backend
 {
-    /**
-     * Return all templates as array.
-     *
-     * @return array
-     */
     public function getTemplates()
     {
         return $this->getTemplateGroup('ce_dlh_googlemaps_');
     }
 
-    /**
-     * Links to the map for edit mode.
-     *
-     * @param obkject $dc
-     *
-     * @return array
-     */
     public function mapOptions(DataContainer $dc)
     {
         $objMaps = MapModel::findAll();
@@ -184,21 +157,7 @@ class tl_content_dlh_googlemaps extends Backend
         }
 
         while ($objMaps->next()) {
-            if (version_compare(VERSION, '4', '>=')) {
-                $return[$objMaps->id] = sprintf(
-                    '%s <a href="contao/main.php?do=dlh_googlemaps&act=edit&id=%s&popup=1&nb=1&rt=%s" title="%s" onclick="%s">%s</a>',
-                    $objMaps->title,
-                    $objMaps->id,
-                    System::getContainer()->get('contao.csrf.token_manager')->getDefaultTokenValue(),
-                    sprintf(StringUtil::specialchars($GLOBALS['TL_LANG']['tl_content']['editalias'][1]), $objMaps->id),
-                    'Backend.openModalIframe({\'title\':\'' . StringUtil::specialchars(
-                        str_replace("'", "\\'", sprintf($GLOBALS['TL_LANG']['tl_content']['editalias'][1], $objMaps->id)),
-                    ) . '\',\'url\':this.href});return false',
-                    Image::getHtml('alias.svg', $GLOBALS['TL_LANG']['tl_content']['editalias'][0]),
-                );
-            } else {
-                $return[$objMaps->id] = sprintf('%s <a href="contao/main.php?do=dlh_googlemaps&act=edit&id=%s&rt=%s"><img src="system/themes/default/images/edit.gif" width="12" height="12"></a>', $objMaps->title, $objMaps->id, System::getContainer()->get('contao.csrf.token_manager')->getDefaultTokenValue());
-            }
+            $return[$objMaps->id] = sprintf('%s <a href="contao/main.php?do=dlh_googlemaps&act=edit&id=%s&rt=%s"><img src="system/themes/default/images/edit.gif" width="12" height="12"></a>', $objMaps->title, $objMaps->id, System::getContainer()->get('contao.csrf.token_manager')->getDefaultTokenValue());
         }
 
         return $return;
