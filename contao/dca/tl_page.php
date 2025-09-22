@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-$GLOBALS['TL_DCA']['tl_page']['palettes']['root'] = str_replace('{global_legend', '{dlh_googlemaps_legend},dlh_googlemaps_apikey,dlh_googlemaps_protected;{global_legend', (string) $GLOBALS['TL_DCA']['tl_page']['palettes']['root']);
+use Contao\CoreBundle\DataContainer\PaletteManipulator;
 
-$arrFields = [
+$GLOBALS['TL_DCA']['tl_page']['fields']['dlh_googlemaps_apikey'] = [
     'dlh_googlemaps_apikey' => [
         'label' => &$GLOBALS['TL_LANG']['tl_page']['dlh_googlemaps_apikey'],
         'exclude' => true,
@@ -17,4 +17,8 @@ $arrFields = [
     ],
 ];
 
-$GLOBALS['TL_DCA']['tl_page']['fields'] = array_merge($GLOBALS['TL_DCA']['tl_page']['fields'], $arrFields);
+PaletteManipulator::create()
+    ->addLegend('dlh_googlemaps_legend', 'global_legend', PaletteManipulator::POSITION_BEFORE)
+    ->addField('dlh_googlemaps_apikey', 'dlh_googlemaps_legend', PaletteManipulator::POSITION_APPEND)
+    ->applyToPalette('root', 'tl_page')
+;

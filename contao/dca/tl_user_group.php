@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-$GLOBALS['TL_DCA']['tl_user_group']['palettes']['default'] = str_replace('formp;', 'formp;{dlh_googlemaps_legend},dlh_googlemapss,dlh_googlemapsp;', (string) $GLOBALS['TL_DCA']['tl_user_group']['palettes']['default']);
+use Contao\CoreBundle\DataContainer\PaletteManipulator;
 
 $GLOBALS['TL_DCA']['tl_user_group']['fields']['dlh_googlemapss'] = [
     'label' => &$GLOBALS['TL_LANG']['tl_user']['dlh_googlemapss'],
@@ -26,3 +26,10 @@ $GLOBALS['TL_DCA']['tl_user_group']['fields']['dlh_googlemapsp'] = [
     ],
     'sql' => 'blob NULL',
 ];
+
+PaletteManipulator::create()
+    ->addLegend('dlh_googlemaps_legend', 'formp', PaletteManipulator::POSITION_AFTER)
+    ->addField(['dlh_googlemapss', 'dlh_googlemapsp'], 'dlh_googlemaps_legend', PaletteManipulator::POSITION_APPEND)
+    ->applyToPalette('extend', 'tl_user_group')
+    ->applyToPalette('custom', 'tl_user_group')
+;
