@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Contao\Backend;
+use Contao\BackendUser;
 use Contao\CoreBundle\Monolog\ContaoContext;
 use Contao\DataContainer;
 use Contao\DC_Table;
@@ -685,7 +686,7 @@ class tl_dlh_googlemaps_elements extends Backend
      *
      * @return string
      */
-    public function getDefaultCoords($varValue)
+    public function getDefaultCoords($varValue): string
     {
         if ($varValue) {
             return $varValue;
@@ -730,10 +731,8 @@ class tl_dlh_googlemaps_elements extends Backend
 
     /**
      * Disable/enable an element.
-     *
-     * @param bool $blnVisible
      */
-    public function toggleVisibility(string $intId, $blnVisible): void
+    public function toggleVisibility(string $intId, bool $blnVisible): void
     {
         // Check permissions to publish
         if (!$this->User->isAdmin && !$this->User->hasAccess('tl_dlh_googlemaps_elements::published', 'alexf')) {
@@ -777,8 +776,6 @@ class tl_dlh_googlemaps_elements extends Backend
 
     /**
      * Update the palettes.
-     *
-     * @param object $dc
      */
     public function updatePalette(DataContainer $dc): void
     {
@@ -817,14 +814,13 @@ class tl_dlh_googlemaps_elements extends Backend
     }
 
     /**
-     * Get geo coodinates from address.
+     * Get geo coordinates from address.
      *
      * @param string $varValue
-     * @param object $dc
      *
      * @return string
      */
-    public function generateCoords($varValue, DataContainer $dc)
+    public function generateCoords($varValue, DataContainer $dc): string
     {
         return $varValue ?: GeoCode::getCoordinates($dc->activeRecord->geocoderAddress, $dc->activeRecord->geocoderCountry, 'de');
     }

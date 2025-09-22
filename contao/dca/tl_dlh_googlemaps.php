@@ -617,15 +617,15 @@ class tl_dlh_googlemaps extends Backend
                         // Add permissions on user level
                         if ($this->User->inherit !== 'group') {
                             $objUser = $this->Database->prepare('SELECT dlh_googlemapss, dlh_googlemapsp FROM tl_user WHERE id=?')
-->limit(1)
-->execute($this->User->id)
+                                ->limit(1)
+                                ->execute($this->User->id)
                             ;
                             $arrDlh_googlemapsp = StringUtil::deserialize($objUser->dlh_googlemapsp);
                             if (is_array($arrDlh_googlemapsp) && in_array('create', $arrDlh_googlemapsp, true)) {
                                 $arrDlh_googlemapss = StringUtil::deserialize($objUser->dlh_googlemapss);
                                 $arrDlh_googlemapss[] = Input::get('id');
                                 $this->Database->prepare('UPDATE tl_user SET dlh_googlemapss=? WHERE id=?')
-->execute(serialize($arrDlh_googlemapss), $this->User->id)
+                                    ->execute(serialize($arrDlh_googlemapss), $this->User->id)
                                 ;
                             }
                         }
@@ -639,7 +639,7 @@ class tl_dlh_googlemaps extends Backend
                                     $arrDlh_googlemapss = StringUtil::deserialize($objGroup->dlh_googlemapss);
                                     $arrDlh_googlemapss[] = Input::get('id');
                                     $this->Database->prepare('UPDATE tl_user_group SET dlh_googlemapss=? WHERE id=?')
-->execute(serialize($arrDlh_googlemapss), $objGroup->id)
+                                        ->execute(serialize($arrDlh_googlemapss), $objGroup->id)
                                     ;
                                 }
                             }
@@ -711,11 +711,10 @@ class tl_dlh_googlemaps extends Backend
      * Get geo coordinates from address.
      *
      * @param string $varValue
-     * @param object $dc
      *
      * @return string
      */
-    public function generateCoords($varValue, DataContainer $dc)
+    public function generateCoords($varValue, DataContainer $dc): string
     {
         return $varValue ?: GeoCode::getCoordinates($dc->activeRecord->geocoderAddress, $dc->activeRecord->geocoderCountry, 'de');
     }

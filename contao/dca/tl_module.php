@@ -192,13 +192,11 @@ class tl_module_dlh_googlemaps extends Backend
 
     /**
      * Links to the map for edit mode.
-     *
-     * @param obkject $dc
-     *
-     * @return array
      */
-    public function mapOptions(DataContainer $dc)
+    public function mapOptions(DataContainer $dc): array
     {
+        $return = [];
+
         $objMaps = MapModel::findAll();
 
         if (!$objMaps) {

@@ -11,6 +11,7 @@ use Contao\Module;
 use Contao\PageModel;
 use Contao\StringUtil;
 use Contao\System;
+use ContaoGraveyard\GoogleMapsBundle\Model\MapModel;
 use Symfony\Component\HttpFoundation\Request;
 
 class ModuleMap extends Module

@@ -143,13 +143,15 @@ $GLOBALS['TL_DCA']['tl_content']['fields']['dlh_googlemap_privacy'] = [
 
 class tl_content_dlh_googlemaps extends Backend
 {
-    public function getTemplates()
+    public function getTemplates(): array
     {
         return $this->getTemplateGroup('ce_dlh_googlemaps_');
     }
 
-    public function mapOptions(DataContainer $dc)
+    public function mapOptions(DataContainer $dc): array
     {
+        $return = [];
+
         $objMaps = MapModel::findAll();
 
         if (!$objMaps) {
