@@ -18,13 +18,13 @@ declare(strict_types=1);
 
 namespace delahaye\googlemaps;
 
+use Contao\Config;
 use Contao\ContentElement;
+use Contao\FrontendTemplate;
+use Contao\PageModel;
+use Contao\StringUtil;
 use Contao\System;
 use Symfony\Component\HttpFoundation\Request;
-use Contao\PageModel;
-use Contao\Config;
-use Contao\StringUtil;
-use Contao\FrontendTemplate;
 
 /**
  * Class ContentMap.
@@ -45,6 +45,7 @@ class ContentMap extends ContentElement
     /**
      * Generate content element.
      */
+    #[\Override]
     public function generate()
     {
         if (System::getContainer()->get('contao.routing.scope_matcher')->isBackendRequest(System::getContainer()->get('request_stack')->getCurrentRequest() ?? Request::create(''))) {

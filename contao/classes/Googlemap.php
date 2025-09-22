@@ -18,14 +18,15 @@ declare(strict_types=1);
 
 namespace delahaye\googlemaps;
 
-use Contao\Frontend;
-use Contao\PageModel;
 use Contao\Config;
-use Contao\StringUtil;
-use Contao\LayoutModel;
-use Contao\FilesModel;
 use Contao\Environment;
+use Contao\FilesModel;
+use Contao\Frontend;
 use Contao\FrontendTemplate;
+use Contao\LayoutModel;
+use Contao\PageModel;
+use Contao\StringUtil;
+use Contao\System;
 
 /**
  * Class Googlemap.
@@ -276,7 +277,7 @@ class Googlemap extends Frontend
         $arrElement['radius'] = StringUtil::deserialize($arrElement['radius']);
         $arrElement['bounds'] = StringUtil::trimsplit('/', $arrElement['bounds']);
 
-        $arrElement['infoWindow'] = preg_replace('/[\n\r\t]+/i', '', str_replace('\"', '"', addslashes($this->replaceInsertTags($arrElement['infoWindow']))));
+        $arrElement['infoWindow'] = preg_replace('/[\n\r\t]+/i', '', str_replace('\"', '"', addslashes((string) System::getContainer()->get('contao.insert_tag.parser')->replace($arrElement['infoWindow']))));
 
         $arrElement['infoWindowAnchor'] = StringUtil::deserialize($arrElement['infoWindowAnchor']);
         $arrElement['infoWindowAnchor'][0] = $arrElement['infoWindowAnchor'][0] ? -1 * $arrElement['infoWindowAnchor'][0] : 0;
@@ -306,7 +307,7 @@ class Googlemap extends Frontend
         $arrElement['staticMapPart'] = '';
 
         // supporting insertags
-        $arrElement['kmlUrl'] = $this->replaceInsertTags($arrElement['kmlUrl'], false);
+        $arrElement['kmlUrl'] = System::getContainer()->get('contao.insert_tag.parser')->replaceInline($arrElement['kmlUrl']);
 
         switch ($arrElement['type']) {
             case 'MARKER':

@@ -13,9 +13,9 @@ declare(strict_types=1);
  */
 use Contao\Backend;
 use Contao\DataContainer;
-use Contao\System;
-use Contao\StringUtil;
 use Contao\Image;
+use Contao\StringUtil;
+use Contao\System;
 use delahaye\googlemaps\MapModel;
 
 /*

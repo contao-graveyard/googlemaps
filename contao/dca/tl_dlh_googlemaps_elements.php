@@ -11,17 +11,20 @@ declare(strict_types=1);
  * @see    http://delahaye.de
  * @license http://www.gnu.org/licenses/lgpl-3.0.html LGPL
  */
-use Contao\DC_Table;
 use Contao\Backend;
-use Contao\StringUtil;
+use Contao\BackendUser;
+use Contao\CoreBundle\Monolog\ContaoContext;
+use Contao\DataContainer;
+use Contao\DC_Table;
 use Contao\Image;
 use Contao\Input;
-use Contao\CoreBundle\Monolog\ContaoContext;
+use Contao\StringUtil;
+use Contao\System;
 use Contao\Versions;
-use Contao\DataContainer;
 use delahaye\GeoCode;
 use delahaye\googlemaps\ElementModel;
 use delahaye\googlemaps\MapModel;
+use Psr\Log\LogLevel;
 
 /*
  * Load tl_content language file
@@ -675,7 +678,7 @@ class tl_dlh_googlemaps_elements extends Backend
      */
     public function __construct()
     {
-        $this->import('BackendUser', 'User');
+        $this->import(BackendUser::class, 'User');
     }
 
     /**
@@ -740,8 +743,8 @@ class tl_dlh_googlemaps_elements extends Backend
      */
     public function toggleIcon($row, $href, $label, $title, $icon, $attributes)
     {
-        if (strlen((string) $this->Input->get('tid'))) {
-            $this->toggleVisibility($this->Input->get('tid'), $this->Input->get('state') === 1);
+        if (strlen((string) Input::get('tid'))) {
+            $this->toggleVisibility(Input::get('tid'), Input::get('state') === 1);
             $this->redirect($this->getReferer());
         }
 
@@ -769,7 +772,13 @@ class tl_dlh_googlemaps_elements extends Backend
     {
         // Check permissions to publish
         if (!$this->User->isAdmin && !$this->User->hasAccess('tl_dlh_googlemaps_elements::published', 'alexf')) {
-            $this->log('Not enough permissions to publish/unpublish GM Element ID "' . $intId . '"', __METHOD__, ContaoContext::ERROR);
+            System::getContainer()->get('monolog.logger.contao')->log(
+                LogLevel::ERROR,
+                'Not enough permissions to publish/unpublish GM Element ID "' . $intId . '"',
+                [
+                        'contao' => new ContaoContext(__METHOD__, ContaoContext::ERROR),
+                    ],
+            );
             $this->redirect('contao/main.php?act=error');
         }
 
@@ -792,10 +801,12 @@ class tl_dlh_googlemaps_elements extends Backend
         $this->Database->prepare('UPDATE tl_dlh_googlemaps_elements SET tstamp=' . time() . ", published='" . ($blnVisible ? 1 : '') . "' WHERE id=?")->execute($intId);
 
         $objVersions->create();
-        $this->log(
+        System::getContainer()->get('monolog.logger.contao')->log(
+            LogLevel::INFO,
             'A new version of record "tl_dlh_googlemaps_elements.id=' . $intId . '" has been created' . $this->getParentEntries('tl_dlh_googlemaps', $intId),
-            __METHOD__,
-            ContaoContext::GENERAL,
+            [
+                    'contao' => new ContaoContext(__METHOD__, ContaoContext::GENERAL),
+                ],
         );
     }
 
@@ -855,8 +866,6 @@ class tl_dlh_googlemaps_elements extends Backend
 
     /**
      * Return the link picker wizard.
-     *
-     * @param DataContainer $dc
      *
      * @return string
      */

@@ -34,7 +34,7 @@ ArrayUtil::arrayInsert($GLOBALS['BE_MOD']['content'], count($GLOBALS['BE_MOD']['
 
 ArrayUtil::arrayInsert($GLOBALS['FE_MOD']['miscellaneous'], count($GLOBALS['FE_MOD']['miscellaneous']), [
     'dlh_googlemaps' => 'delahaye\googlemaps\ModuleMap',
-    ]);
+]);
 
 /*
  * Add content elements
@@ -42,7 +42,7 @@ ArrayUtil::arrayInsert($GLOBALS['FE_MOD']['miscellaneous'], count($GLOBALS['FE_M
 
 ArrayUtil::arrayInsert($GLOBALS['TL_CTE']['media'], count($GLOBALS['TL_CTE']['media']), [
     'dlh_googlemaps' => 'delahaye\googlemaps\ContentMap',
-    ]);
+]);
 
 /*
  * Backend form fields

@@ -11,15 +11,18 @@ declare(strict_types=1);
  * @see    http://delahaye.de
  * @license http://www.gnu.org/licenses/lgpl-3.0.html LGPL
  */
-use Contao\DC_Table;
-use Contao\DataContainer;
 use Contao\Backend;
+use Contao\BackendUser;
+use Contao\Config;
+use Contao\CoreBundle\Monolog\ContaoContext;
+use Contao\DataContainer;
+use Contao\DC_Table;
+use Contao\Image;
 use Contao\Input;
 use Contao\StringUtil;
-use Contao\CoreBundle\Monolog\ContaoContext;
-use Contao\Image;
-use Contao\Config;
+use Contao\System;
 use delahaye\GeoCode;
+use Psr\Log\LogLevel;
 
 /*
  * Table tl_dlh_googlemaps
@@ -599,7 +602,7 @@ class tl_dlh_googlemaps extends Backend
      */
     public function __construct()
     {
-        $this->import('BackendUser', 'User');
+        $this->import(BackendUser::class, 'User');
     }
 
     /**
@@ -666,7 +669,13 @@ class tl_dlh_googlemaps extends Backend
             case 'delete':
             case 'show':
                 if (!in_array(Input::get('id'), $root, true) || (Input::get('act') === 'delete' && !$this->User->hasAccess('delete', 'dlh_googlemapsp'))) {
-                    $this->log('Not enough permissions to ' . Input::get('act') . ' Map ID "' . Input::get('id') . '"', __METHOD__, ContaoContext::ERROR);
+                    System::getContainer()->get('monolog.logger.contao')->log(
+                        LogLevel::ERROR,
+                        'Not enough permissions to ' . Input::get('act') . ' Map ID "' . Input::get('id') . '"',
+                        [
+                                'contao' => new ContaoContext(__METHOD__, ContaoContext::ERROR),
+                            ],
+                    );
                     $this->redirect('contao/main.php?act=error');
                 }
                 break;
@@ -683,7 +692,13 @@ class tl_dlh_googlemaps extends Backend
                 break;
             default:
                 if (strlen(Input::get('act'))) {
-                    $this->log('Not enough permissions to ' . Input::get('act') . ' Maps', __METHOD__, ContaoContext::ERROR);
+                    System::getContainer()->get('monolog.logger.contao')->log(
+                        LogLevel::ERROR,
+                        'Not enough permissions to ' . Input::get('act') . ' Maps',
+                        [
+                                'contao' => new ContaoContext(__METHOD__, ContaoContext::ERROR),
+                            ],
+                    );
                     $this->redirect('contao/main.php?act=error');
                 }
                 break;

@@ -13,10 +13,10 @@ declare(strict_types=1);
  */
 use Contao\Backend;
 use Contao\DataContainer;
-use Contao\System;
+use Contao\Image;
 use Contao\Input;
 use Contao\StringUtil;
-use Contao\Image;
+use Contao\System;
 use delahaye\googlemaps\MapModel;
 
 /*
@@ -248,8 +248,6 @@ class tl_module_dlh_googlemaps extends Backend
 
     /**
      * Return the link picker wizard.
-     *
-     * @param DataContainer $dc
      *
      * @return string
      */

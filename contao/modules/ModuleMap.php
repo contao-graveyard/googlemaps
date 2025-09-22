@@ -18,14 +18,14 @@ declare(strict_types=1);
 
 namespace delahaye\googlemaps;
 
+use Contao\BackendTemplate;
+use Contao\Config;
+use Contao\FrontendTemplate;
 use Contao\Module;
+use Contao\PageModel;
+use Contao\StringUtil;
 use Contao\System;
 use Symfony\Component\HttpFoundation\Request;
-use Contao\BackendTemplate;
-use Contao\PageModel;
-use Contao\Config;
-use Contao\StringUtil;
-use Contao\FrontendTemplate;
 
 /**
  * Class ModuleMap.
@@ -45,6 +45,7 @@ class ModuleMap extends Module
      * Display a wildcard in the back end.
      * @return string
      */
+    #[\Override]
     public function generate()
     {
         if (System::getContainer()->get('contao.routing.scope_matcher')->isBackendRequest(System::getContainer()->get('request_stack')->getCurrentRequest() ?? Request::create(''))) {

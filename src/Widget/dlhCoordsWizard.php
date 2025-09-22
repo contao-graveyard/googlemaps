@@ -18,17 +18,17 @@ declare(strict_types=1);
 
 namespace ContaoGraveyard\GoogleMapsBundle\widgets;
 
-use Contao\Widget;
-use Contao\Input;
-use Contao\Environment;
 use Contao\Cache;
-use Contao\StringUtil;
-use Contao\Image;
 use Contao\DataContainer;
-use Contao\Message;
+use Contao\Environment;
 use Contao\File;
-use Contao\Versions;
+use Contao\Image;
+use Contao\Input;
+use Contao\Message;
+use Contao\StringUtil;
 use Contao\System;
+use Contao\Versions;
+use Contao\Widget;
 
 /**
  * Class CoordsWizard.
@@ -54,6 +54,7 @@ class dlhCoordsWizard extends Widget
      * Add specific attributes.
      * @param string $strKey
      */
+    #[\Override]
     public function __set($strKey, $varValue): void
     {
         switch ($strKey) {
@@ -72,6 +73,7 @@ class dlhCoordsWizard extends Widget
     /**
      * Trim values.
      */
+    #[\Override]
     public function validator($varInput)
     {
         if (\is_array($varInput)) {
@@ -116,7 +118,7 @@ class dlhCoordsWizard extends Widget
                            ->execute(serialize($this->varValue), $this->currentRecord)
             ;
 
-            $this->redirect(preg_replace('/&(amp;)?cid=[^&]*/i', '', preg_replace('/&(amp;)?' . preg_quote($strCommand, '/') . '=[^&]*/i', '', Environment::get('request'))));
+            $this->redirect(preg_replace('/&(amp;)?cid=[^&]*/i', '', (string) preg_replace('/&(amp;)?' . preg_quote($strCommand, '/') . '=[^&]*/i', '', (string) Environment::get('request'))));
         }
 
         // Make sure there is at least an empty array
@@ -160,7 +162,6 @@ class dlhCoordsWizard extends Widget
 
     /**
      * Return a form to choose a CSV file and import it.
-     * @param DataContainer $dc
      * @return string
      */
     public function importList(DataContainer $dc)
@@ -169,7 +170,7 @@ class dlhCoordsWizard extends Widget
             return '';
         }
 
-        $this->import('BackendUser', 'User');
+        $this->import(BackendUser::class, 'User');
         $class = $this->User->uploader;
 
         // See #4086

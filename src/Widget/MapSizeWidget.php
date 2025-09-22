@@ -11,6 +11,7 @@ class MapSizeWidget extends ImageSize
     /**
      * Trim values.
      */
+    #[\Override]
     protected function validator($varInput)
     {
         $varInput[0] = $varInput[0] ? (int) $varInput[0] : '';
