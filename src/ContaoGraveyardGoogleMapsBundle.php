@@ -7,4 +7,5 @@ namespace ContaoGraveyard\GoogleMapsBundle;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
 class ContaoGraveyardGoogleMapsBundle extends AbstractBundle
-{}
+{
+}

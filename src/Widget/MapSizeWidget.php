@@ -1,15 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ContaoGraveyard\GoogleMapsBundle\widgets;
 
 class MapSizeWidget extends \ImageSize
 {
     /**
-     * Trim values
-     *
-     * @param mixed $varInput
-     *
-     * @return mixed
+     * Trim values.
      */
     protected function validator($varInput)
     {
