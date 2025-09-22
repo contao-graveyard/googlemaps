@@ -185,9 +185,9 @@ class GoogleMap extends Frontend
         $objLayout->framework = StringUtil::deserialize($objLayout->framework);
 
         if (\is_array($objLayout->framework) && \count($objLayout->framework) > 0) {
-            $GLOBALS['TL_FRAMEWORK_CSS'][] = 'bundles/contaogooglemaps/css/frontend.css';
+            $GLOBALS['TL_FRAMEWORK_CSS'][] = 'bundles/contaograveyardgooglemaps/css/frontend.css';
         } else {
-            $GLOBALS['TL_CSS'][] = 'bundles/contaogooglemaps/css/frontend.css';
+            $GLOBALS['TL_CSS'][] = 'bundles/contaograveyardgooglemaps/css/frontend.css';
         }
     }
 
