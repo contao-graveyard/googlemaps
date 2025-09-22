@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace ContaoGraveyard\GoogleMapsBundle\widgets;
 
-class MapSizeWidget extends \ImageSize
+use Contao\ImageSize;
+
+class MapSizeWidget extends ImageSize
 {
     /**
      * Trim values.

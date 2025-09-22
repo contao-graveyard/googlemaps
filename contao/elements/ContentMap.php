@@ -18,6 +18,14 @@ declare(strict_types=1);
 
 namespace delahaye\googlemaps;
 
+use Contao\ContentElement;
+use Contao\System;
+use Symfony\Component\HttpFoundation\Request;
+use Contao\PageModel;
+use Contao\Config;
+use Contao\StringUtil;
+use Contao\FrontendTemplate;
+
 /**
  * Class ContentMap.
  *
@@ -25,7 +33,7 @@ namespace delahaye\googlemaps;
  *
  * @copyright  2014 de la Haye
  */
-class ContentMap extends \ContentElement
+class ContentMap extends ContentElement
 {
     /**
      * Template.
@@ -39,7 +47,7 @@ class ContentMap extends \ContentElement
      */
     public function generate()
     {
-        if (TL_MODE === 'BE') {
+        if (System::getContainer()->get('contao.routing.scope_matcher')->isBackendRequest(System::getContainer()->get('request_stack')->getCurrentRequest() ?? Request::create(''))) {
             // get map data
             $objMap = MapModel::findById($this->dlh_googlemap);
 
@@ -58,12 +66,12 @@ class ContentMap extends \ContentElement
 
         $key = null;
 
-        if (($objRootPage = \PageModel::findById($objPage->rootId)) !== null) {
+        if (($objRootPage = PageModel::findById($objPage->rootId)) !== null) {
             $key = $objRootPage->dlh_googlemaps_apikey;
         }
 
         if (!$key) {
-            $key = \Config::get('dlh_googlemaps_apikey');
+            $key = Config::get('dlh_googlemaps_apikey');
         }
 
         // Contao framework sets images to max-width 100%, which collides with Google's CSS
@@ -73,7 +81,7 @@ class ContentMap extends \ContentElement
 
         // get the map data
         $arrParams = [
-            'mapSize' => deserialize($this->dlh_googlemap_size),
+            'mapSize' => StringUtil::deserialize($this->dlh_googlemap_size),
             'zoom' => $this->dlh_googlemap_zoom,
             'protected' => $this->dlh_googlemap_protected,
             'privacy' => $this->dlh_googlemap_privacy,
@@ -83,7 +91,7 @@ class ContentMap extends \ContentElement
 
         // static map
         if ($this->dlh_googlemap_static) {
-            $this->Template = new \FrontendTemplate('ce_dlh_googlemapsstatic');
+            $this->Template = new FrontendTemplate('ce_dlh_googlemapsstatic');
 
             if ($this->dlh_googlemap_url) {
                 $arrMap['staticMap'] =
@@ -95,7 +103,7 @@ class ContentMap extends \ContentElement
         // dynamic map
         else {
             if ($this->dlh_googlemap_template && $this->dlh_googlemap_template !== 'ce_dlh_googlemaps_default') {
-                $this->Template = new \FrontendTemplate($this->dlh_googlemap_template);
+                $this->Template = new FrontendTemplate($this->dlh_googlemap_template);
             }
 
             if ($arrMap['useClusterer']) {

@@ -18,13 +18,22 @@ declare(strict_types=1);
 
 namespace delahaye\googlemaps;
 
+use Contao\Module;
+use Contao\System;
+use Symfony\Component\HttpFoundation\Request;
+use Contao\BackendTemplate;
+use Contao\PageModel;
+use Contao\Config;
+use Contao\StringUtil;
+use Contao\FrontendTemplate;
+
 /**
  * Class ModuleMap.
  *
  * Front end module for a Google map.
  * @copyright  2014 de la Haye
  */
-class ModuleMap extends \Module
+class ModuleMap extends Module
 {
     /**
      * Template.
@@ -38,12 +47,12 @@ class ModuleMap extends \Module
      */
     public function generate()
     {
-        if (TL_MODE === 'BE') {
+        if (System::getContainer()->get('contao.routing.scope_matcher')->isBackendRequest(System::getContainer()->get('request_stack')->getCurrentRequest() ?? Request::create(''))) {
             $objMap = MapModel::findById($this->dlh_googlemap);
 
-            $objTemplate = new \BackendTemplate('be_wildcard');
+            $objTemplate = new BackendTemplate('be_wildcard');
 
-            $objTemplate->wildcard = '### ' . utf8_strtoupper($GLOBALS['TL_LANG']['FMD']['dlh_googlemaps'][0]) . ' ###';
+            $objTemplate->wildcard = '### ' . mb_strtoupper((string) $GLOBALS['TL_LANG']['FMD']['dlh_googlemaps'][0]) . ' ###';
             $objTemplate->title = $this->headline;
             $objTemplate->id = $this->dlh_googlemap;
             $objTemplate->link = $objMap->title;
@@ -64,12 +73,12 @@ class ModuleMap extends \Module
 
         $key = null;
 
-        if (($objRootPage = \PageModel::findById($objPage->rootId)) !== null) {
+        if (($objRootPage = PageModel::findById($objPage->rootId)) !== null) {
             $key = $objRootPage->dlh_googlemaps_apikey;
         }
 
         if (!$key) {
-            $key = \Config::get('dlh_googlemaps_apikey');
+            $key = Config::get('dlh_googlemaps_apikey');
         }
 
         // Contao framework sets images to max-width 100%, which collides with Google's CSS
@@ -80,7 +89,7 @@ class ModuleMap extends \Module
         // get the map data
         $arrParams =
         [
-            'mapSize' => deserialize($this->dlh_googlemap_size),
+            'mapSize' => StringUtil::deserialize($this->dlh_googlemap_size),
             'zoom' => $this->dlh_googlemap_zoom,
             'protected' => $this->dlh_googlemap_protected,
             'privacy' => $this->dlh_googlemap_privacy,
@@ -90,7 +99,7 @@ class ModuleMap extends \Module
 
         // static map
         if ($this->dlh_googlemap_static) {
-            $this->Template = new \FrontendTemplate('mod_dlh_googlemapsstatic');
+            $this->Template = new FrontendTemplate('mod_dlh_googlemapsstatic');
 
             if ($this->dlh_googlemap_url) {
                 $arrMap['staticMap'] = '<a href="' . $this->dlh_googlemap_url . '"' . ($this->dlh_googlemap_rel ? ($objPage->outputFormat === 'html5' ? ' data-lightbox="' : ' rel="') . $this->dlh_googlemap_rel . '"' : '') . ' title="' . addslashes($this->dlh_googlemap_linkTitle) . '"' . ($this->dlh_googlemap_target ? ' onclick="window.open(this.href); return false;"' : '') . '>' . $arrMap['staticMap'] . '</a>';
@@ -99,7 +108,7 @@ class ModuleMap extends \Module
         // dynamic map
         else {
             if ($this->dlh_googlemap_template && $this->dlh_googlemap_template !== 'mod_dlh_googlemaps_default') {
-                $this->Template = new \FrontendTemplate($this->dlh_googlemap_template);
+                $this->Template = new FrontendTemplate($this->dlh_googlemap_template);
             }
 
             if ($arrMap['useClusterer']) {

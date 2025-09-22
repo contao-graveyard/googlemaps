@@ -11,6 +11,11 @@ declare(strict_types=1);
  * @see    http://delahaye.de
  * @license http://www.gnu.org/licenses/lgpl-3.0.html LGPL
  */
+use Contao\Backend;
+use Contao\DataContainer;
+use Contao\System;
+use Contao\StringUtil;
+use Contao\Image;
 use delahaye\googlemaps\MapModel;
 
 /*
@@ -20,7 +25,7 @@ use delahaye\googlemaps\MapModel;
 $GLOBALS['TL_DCA']['tl_content']['palettes']['__selector__'][] = 'dlh_googlemap_static';
 $GLOBALS['TL_DCA']['tl_content']['palettes']['__selector__'][] = 'dlh_googlemap_protected';
 $GLOBALS['TL_DCA']['tl_content']['palettes']['dlh_googlemaps'] =
-    '{type_legend},type,headline;{map_legend},dlh_googlemap,dlh_googlemap_size,dlh_googlemap_zoom,dlh_googlemap_protected,dlh_googlemap_static,dlh_googlemap_nocss,dlh_googlemap_tabs;{template_legend:hide},dlh_googlemap_template;{protected_legend:hide},protected;{expert_legend:hide},guests,cssID,space;{invisible_legend:hide},invisible,start,stop';
+    '{type_legend},type,headline;{map_legend},dlh_googlemap,dlh_googlemap_size,dlh_googlemap_zoom,dlh_googlemap_protected,dlh_googlemap_static,dlh_googlemap_nocss,dlh_googlemap_tabs;{template_legend:collapsed},dlh_googlemap_template;{protected_legend:collapsed},protected;{expert_legend:collapsed},guests,cssID,space;{invisible_legend:collapsed},invisible,start,stop';
 
 /*
  * add subpalettes
@@ -201,7 +206,7 @@ class tl_content_dlh_googlemaps extends Backend
                     '%s <a href="contao/main.php?do=dlh_googlemaps&act=edit&id=%s&popup=1&nb=1&rt=%s" title="%s" onclick="%s">%s</a>',
                     $objMaps->title,
                     $objMaps->id,
-                    REQUEST_TOKEN,
+                    System::getContainer()->get('contao.csrf.token_manager')->getDefaultTokenValue(),
                     sprintf(StringUtil::specialchars($GLOBALS['TL_LANG']['tl_content']['editalias'][1]), $objMaps->id),
                     'Backend.openModalIframe({\'title\':\'' . StringUtil::specialchars(
                         str_replace("'", "\\'", sprintf($GLOBALS['TL_LANG']['tl_content']['editalias'][1], $objMaps->id)),
@@ -209,7 +214,7 @@ class tl_content_dlh_googlemaps extends Backend
                     Image::getHtml('alias.svg', $GLOBALS['TL_LANG']['tl_content']['editalias'][0]),
                 );
             } else {
-                $return[$objMaps->id] = sprintf('%s <a href="contao/main.php?do=dlh_googlemaps&act=edit&id=%s&rt=%s"><img src="system/themes/default/images/edit.gif" width="12" height="12"></a>', $objMaps->title, $objMaps->id, REQUEST_TOKEN);
+                $return[$objMaps->id] = sprintf('%s <a href="contao/main.php?do=dlh_googlemaps&act=edit&id=%s&rt=%s"><img src="system/themes/default/images/edit.gif" width="12" height="12"></a>', $objMaps->title, $objMaps->id, System::getContainer()->get('contao.csrf.token_manager')->getDefaultTokenValue());
             }
         }
 

@@ -11,6 +11,12 @@ declare(strict_types=1);
  * @see    http://delahaye.de
  * @license http://www.gnu.org/licenses/lgpl-3.0.html LGPL
  */
+use Contao\Backend;
+use Contao\DataContainer;
+use Contao\System;
+use Contao\Input;
+use Contao\StringUtil;
+use Contao\Image;
 use delahaye\googlemaps\MapModel;
 
 /*
@@ -19,7 +25,7 @@ use delahaye\googlemaps\MapModel;
 $GLOBALS['TL_DCA']['tl_module']['palettes']['__selector__'][] = 'dlh_googlemap_static';
 $GLOBALS['TL_DCA']['tl_module']['palettes']['__selector__'][] = 'dlh_googlemap_protected';
 $GLOBALS['TL_DCA']['tl_module']['palettes']['dlh_googlemaps'] =
-    '{title_legend},name,headline,type;{map_legend},dlh_googlemap,dlh_googlemap_size,dlh_googlemap_zoom,dlh_googlemap_protected,dlh_googlemap_static,dlh_googlemap_nocss,dlh_googlemap_tabs;{template_legend:hide},dlh_googlemap_template;{protected_legend:hide},protected;{expert_legend:hide},guests,cssID,space';
+    '{title_legend},name,headline,type;{map_legend},dlh_googlemap,dlh_googlemap_size,dlh_googlemap_zoom,dlh_googlemap_protected,dlh_googlemap_static,dlh_googlemap_nocss,dlh_googlemap_tabs;{template_legend:collapsed},dlh_googlemap_template;{protected_legend:collapsed},protected;{expert_legend:collapsed},guests,cssID,space';
 
 /*
  * add subpalettes
@@ -233,7 +239,7 @@ class tl_module_dlh_googlemaps extends Backend
                 '%s <a href="contao/main.php?do=dlh_googlemaps&act=edit&popup=1&id=%s&rt=%s"><img src="system/themes/default/images/edit.gif" width="12" height="12"></a>',
                 $objMaps->title,
                 $objMaps->id,
-                REQUEST_TOKEN,
+                System::getContainer()->get('contao.csrf.token_manager')->getDefaultTokenValue(),
             );
         }
 
@@ -253,8 +259,8 @@ class tl_module_dlh_googlemaps extends Backend
             ['{{link_url::', '}}'],
             '',
             $dc->value,
-        ) . '" title="' . specialchars($GLOBALS['TL_LANG']['MSC']['pagepicker']) . '" onclick="Backend.getScrollOffset();Backend.openModalSelector({\'width\':765,\'title\':\''
-               . specialchars(str_replace("'", "\\'", $GLOBALS['TL_LANG']['MOD']['page'][0])) . '\',\'url\':this.href,\'id\':\'' . $dc->field . '\',\'tag\':\'ctrl_' . $dc->field
+        ) . '" title="' . StringUtil::specialchars($GLOBALS['TL_LANG']['MSC']['pagepicker']) . '" onclick="Backend.getScrollOffset();Backend.openModalSelector({\'width\':765,\'title\':\''
+               . StringUtil::specialchars(str_replace("'", "\\'", $GLOBALS['TL_LANG']['MOD']['page'][0])) . '\',\'url\':this.href,\'id\':\'' . $dc->field . '\',\'tag\':\'ctrl_' . $dc->field
                . (Input::get('act') === 'editAll' ? '_' . $dc->id : '') . '\',\'self\':this});return false">' . Image::getHtml(
                    'pickpage.gif',
                    $GLOBALS['TL_LANG']['MSC']['pagepicker'],

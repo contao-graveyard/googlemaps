@@ -11,6 +11,14 @@ declare(strict_types=1);
  * @see    http://delahaye.de
  * @license http://www.gnu.org/licenses/lgpl-3.0.html LGPL
  */
+use Contao\DC_Table;
+use Contao\Backend;
+use Contao\StringUtil;
+use Contao\Image;
+use Contao\Input;
+use Contao\CoreBundle\Monolog\ContaoContext;
+use Contao\Versions;
+use Contao\DataContainer;
 use delahaye\GeoCode;
 use delahaye\googlemaps\ElementModel;
 use delahaye\googlemaps\MapModel;
@@ -26,7 +34,7 @@ $this->loadLanguageFile('tl_content');
 $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements'] = [
     // Config
     'config' => [
-        'dataContainer' => 'Table',
+        'dataContainer' => DC_Table::class,
         'ptable' => 'tl_dlh_googlemaps',
         'enableVersioning' => true,
         'onload_callback' => [
@@ -42,7 +50,7 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements'] = [
     // List
     'list' => [
         'sorting' => [
-            'mode' => 4,
+            'mode' => DataContainer::MODE_PARENT,
             'fields' => ['sorting'],
             'panelLayout' => 'filter;sort,search,limit',
             'headerFields' => ['title', 'centerCoords'],
@@ -97,33 +105,33 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements'] = [
         '__selector__' => ['type', 'markerType', 'markerAction', 'hasShadow', 'useRouting'],
         'default' => '{title_legend},title,type,published',
 
-        'MARKER' => '{title_legend},title,type,published;{element_legend},geocoderAddress,geocoderCountry,singleCoords,markerShowTitle,markerType,markerAction;{parameter_legend:hide},zIndex,parameter',
-        'MARKERSIMPLE' => '{title_legend},title,type,published;{element_legend},geocoderAddress,geocoderCountry,singleCoords,markerShowTitle,markerType,fillColor,markerAction;{parameter_legend:hide},zIndex,parameter',
-        'MARKERICON' => '{title_legend},title,type,published;{element_legend},geocoderAddress,geocoderCountry,singleCoords,markerShowTitle,markerType,iconSRC,iconSize,iconAnchor,hasShadow,markerAction;{parameter_legend:hide},zIndex,parameter',
+        'MARKER' => '{title_legend},title,type,published;{element_legend},geocoderAddress,geocoderCountry,singleCoords,markerShowTitle,markerType,markerAction;{parameter_legend:collapsed},zIndex,parameter',
+        'MARKERSIMPLE' => '{title_legend},title,type,published;{element_legend},geocoderAddress,geocoderCountry,singleCoords,markerShowTitle,markerType,fillColor,markerAction;{parameter_legend:collapsed},zIndex,parameter',
+        'MARKERICON' => '{title_legend},title,type,published;{element_legend},geocoderAddress,geocoderCountry,singleCoords,markerShowTitle,markerType,iconSRC,iconSize,iconAnchor,hasShadow,markerAction;{parameter_legend:collapsed},zIndex,parameter',
 
-        'MARKERSIMPLEINFO' => '{title_legend},title,type,published;{element_legend},geocoderAddress,geocoderCountry,singleCoords,markerShowTitle,markerType,fillColor,markerAction,useRouting,infoWindowSize,infoWindowAnchor,popupInfoWindow,infoWindow;{parameter_legend:hide},zIndex,parameter',
-        'MARKERICONINFO' => '{title_legend},title,type,published;{element_legend},geocoderAddress,geocoderCountry,singleCoords,markerShowTitle,markerType,iconSRC,iconSize,iconAnchor,hasShadow,markerAction,useRouting,infoWindowSize,infoWindowAnchor,popupInfoWindow,infoWindow;{parameter_legend:hide},zIndex,parameter',
-        'MARKERSIMPLELINK' => '{title_legend},title,type,published;{element_legend},geocoderAddress,geocoderCountry,singleCoords,markerShowTitle,markerType,fillColor,markerAction,url,target,linkTitle;{parameter_legend:hide},zIndex,parameter',
-        'MARKERICONLINK' => '{title_legend},title,type,published;{element_legend},geocoderAddress,geocoderCountry,singleCoords,markerShowTitle,markerType,iconSRC,iconSize,iconAnchor,hasShadow,markerAction,url,target,linkTitle;{parameter_legend:hide},zIndex,parameter',
+        'MARKERSIMPLEINFO' => '{title_legend},title,type,published;{element_legend},geocoderAddress,geocoderCountry,singleCoords,markerShowTitle,markerType,fillColor,markerAction,useRouting,infoWindowSize,infoWindowAnchor,popupInfoWindow,infoWindow;{parameter_legend:collapsed},zIndex,parameter',
+        'MARKERICONINFO' => '{title_legend},title,type,published;{element_legend},geocoderAddress,geocoderCountry,singleCoords,markerShowTitle,markerType,iconSRC,iconSize,iconAnchor,hasShadow,markerAction,useRouting,infoWindowSize,infoWindowAnchor,popupInfoWindow,infoWindow;{parameter_legend:collapsed},zIndex,parameter',
+        'MARKERSIMPLELINK' => '{title_legend},title,type,published;{element_legend},geocoderAddress,geocoderCountry,singleCoords,markerShowTitle,markerType,fillColor,markerAction,url,target,linkTitle;{parameter_legend:collapsed},zIndex,parameter',
+        'MARKERICONLINK' => '{title_legend},title,type,published;{element_legend},geocoderAddress,geocoderCountry,singleCoords,markerShowTitle,markerType,iconSRC,iconSize,iconAnchor,hasShadow,markerAction,url,target,linkTitle;{parameter_legend:collapsed},zIndex,parameter',
 
         'INFOWINDOW' => '{title_legend},title,type,published;{element_legend},geocoderAddress,geocoderCountry,singleCoords,infoWindowSize,infoWindow;{parameter_legend},zIndex,parameter',
-        'POLYLINE' => '{title_legend},title,type,published;{element_legend},multiCoords,strokeColor,strokeOpacity,strokeWeight;{parameter_legend:hide},zIndex,parameter',
+        'POLYLINE' => '{title_legend},title,type,published;{element_legend},multiCoords,strokeColor,strokeOpacity,strokeWeight;{parameter_legend:collapsed},zIndex,parameter',
 
-        'POLYGON' => '{title_legend},title,type,published;{element_legend},multiCoords,strokeColor,strokeOpacity,strokeWeight,fillColor,fillOpacity,markerAction;{parameter_legend:hide},zIndex,parameter',
-        'POLYGONINFO' => '{title_legend},title,type,published;{element_legend},multiCoords,strokeColor,strokeOpacity,strokeWeight,fillColor,fillOpacity,markerAction,infoWindowSize,infoWindowAnchor,popupInfoWindow,infoWindow;{parameter_legend:hide},zIndex,parameter',
-        'POLYGONLINK' => '{title_legend},title,type,published;{element_legend},multiCoords,strokeColor,strokeOpacity,strokeWeight,fillColor,fillOpacity,markerAction,url,target,linkTitle;{parameter_legend:hide},zIndex,parameter',
+        'POLYGON' => '{title_legend},title,type,published;{element_legend},multiCoords,strokeColor,strokeOpacity,strokeWeight,fillColor,fillOpacity,markerAction;{parameter_legend:collapsed},zIndex,parameter',
+        'POLYGONINFO' => '{title_legend},title,type,published;{element_legend},multiCoords,strokeColor,strokeOpacity,strokeWeight,fillColor,fillOpacity,markerAction,infoWindowSize,infoWindowAnchor,popupInfoWindow,infoWindow;{parameter_legend:collapsed},zIndex,parameter',
+        'POLYGONLINK' => '{title_legend},title,type,published;{element_legend},multiCoords,strokeColor,strokeOpacity,strokeWeight,fillColor,fillOpacity,markerAction,url,target,linkTitle;{parameter_legend:collapsed},zIndex,parameter',
 
-        'GROUND_OVERLAY' => '{title_legend},title,type,published;{element_legend},overlaySRC,bounds,markerAction;{parameter_legend:hide},parameter',
-        'GROUND_OVERLAYINFO' => '{title_legend},title,type,published;{element_legend},overlaySRC,bounds,markerAction,infoWindowSize,infoWindowAnchor,popupInfoWindow,infoWindow;{parameter_legend:hide},parameter',
-        'GROUND_OVERLAYLINK' => '{title_legend},title,type,published;{element_legend},overlaySRC,bounds,markerAction,url,target,linkTitle;{parameter_legend:hide},parameter',
+        'GROUND_OVERLAY' => '{title_legend},title,type,published;{element_legend},overlaySRC,bounds,markerAction;{parameter_legend:collapsed},parameter',
+        'GROUND_OVERLAYINFO' => '{title_legend},title,type,published;{element_legend},overlaySRC,bounds,markerAction,infoWindowSize,infoWindowAnchor,popupInfoWindow,infoWindow;{parameter_legend:collapsed},parameter',
+        'GROUND_OVERLAYLINK' => '{title_legend},title,type,published;{element_legend},overlaySRC,bounds,markerAction,url,target,linkTitle;{parameter_legend:collapsed},parameter',
 
-        'RECTANGLE' => '{title_legend},title,type,published;{element_legend},bounds,strokeColor,strokeOpacity,strokeWeight,fillColor,fillOpacity,markerAction;{parameter_legend:hide},zIndex,parameter',
-        'RECTANGLEINFO' => '{title_legend},title,type,published;{element_legend},bounds,strokeColor,strokeOpacity,strokeWeight,fillColor,fillOpacity,markerAction,infoWindowSize,infoWindowAnchor,popupInfoWindow,infoWindow;{parameter_legend:hide},zIndex,parameter',
-        'RECTANGLELINK' => '{title_legend},title,type,published;{element_legend},bounds,strokeColor,strokeOpacity,strokeWeight,fillColor,fillOpacity,markerAction,url,target,linkTitle;{parameter_legend:hide},zIndex,parameter',
+        'RECTANGLE' => '{title_legend},title,type,published;{element_legend},bounds,strokeColor,strokeOpacity,strokeWeight,fillColor,fillOpacity,markerAction;{parameter_legend:collapsed},zIndex,parameter',
+        'RECTANGLEINFO' => '{title_legend},title,type,published;{element_legend},bounds,strokeColor,strokeOpacity,strokeWeight,fillColor,fillOpacity,markerAction,infoWindowSize,infoWindowAnchor,popupInfoWindow,infoWindow;{parameter_legend:collapsed},zIndex,parameter',
+        'RECTANGLELINK' => '{title_legend},title,type,published;{element_legend},bounds,strokeColor,strokeOpacity,strokeWeight,fillColor,fillOpacity,markerAction,url,target,linkTitle;{parameter_legend:collapsed},zIndex,parameter',
 
-        'CIRCLE' => '{title_legend},title,type,published;{element_legend},geocoderAddress,geocoderCountry,singleCoords,radius,strokeColor,strokeOpacity,strokeWeight,fillColor,fillOpacity,markerAction;{parameter_legend:hide},zIndex,parameter',
-        'CIRCLEINFO' => '{title_legend},title,type,published;{element_legend},geocoderAddress,geocoderCountry,singleCoords,radius,strokeColor,strokeOpacity,strokeWeight,fillColor,fillOpacity,markerAction,infoWindowSize,infoWindowAnchor,popupInfoWindow,infoWindow;{parameter_legend:hide},zIndex,parameter',
-        'CIRCLELINK' => '{title_legend},title,type,published;{element_legend},geocoderAddress,geocoderCountry,singleCoords,radius,strokeColor,strokeOpacity,strokeWeight,fillColor,fillOpacity,markerAction,url,target,linkTitle;{parameter_legend:hide},zIndex,parameter',
+        'CIRCLE' => '{title_legend},title,type,published;{element_legend},geocoderAddress,geocoderCountry,singleCoords,radius,strokeColor,strokeOpacity,strokeWeight,fillColor,fillOpacity,markerAction;{parameter_legend:collapsed},zIndex,parameter',
+        'CIRCLEINFO' => '{title_legend},title,type,published;{element_legend},geocoderAddress,geocoderCountry,singleCoords,radius,strokeColor,strokeOpacity,strokeWeight,fillColor,fillOpacity,markerAction,infoWindowSize,infoWindowAnchor,popupInfoWindow,infoWindow;{parameter_legend:collapsed},zIndex,parameter',
+        'CIRCLELINK' => '{title_legend},title,type,published;{element_legend},geocoderAddress,geocoderCountry,singleCoords,radius,strokeColor,strokeOpacity,strokeWeight,fillColor,fillOpacity,markerAction,url,target,linkTitle;{parameter_legend:collapsed},zIndex,parameter',
 
         'KML' => '{title_legenda},title,type,published;{element_legend},kmlUrl,kmlClickable,kmlPreserveViewport,kmlScreenOverlays,kmlSuppressInfowindows',
     ],
@@ -667,8 +675,6 @@ class tl_dlh_googlemaps_elements extends Backend
      */
     public function __construct()
     {
-        parent::__construct();
-
         $this->import('BackendUser', 'User');
     }
 
@@ -679,7 +685,7 @@ class tl_dlh_googlemaps_elements extends Backend
      */
     public function coordsImportWizard()
     {
-        return ' <a href="' . $this->addToUrl('key=list') . '" title="' . specialchars($GLOBALS['TL_LANG']['MSC']['lw_import'][1]) . '" onclick="Backend.getScrollOffset()">'
+        return ' <a href="' . $this->addToUrl('key=list') . '" title="' . StringUtil::specialchars($GLOBALS['TL_LANG']['MSC']['lw_import'][1]) . '" onclick="Backend.getScrollOffset()">'
                . Image::getHtml('tablewizard.gif', $GLOBALS['TL_LANG']['MSC']['tw_import'][0], 'style="vertical-align:text-bottom"') . '</a>';
     }
 
@@ -734,7 +740,7 @@ class tl_dlh_googlemaps_elements extends Backend
      */
     public function toggleIcon($row, $href, $label, $title, $icon, $attributes)
     {
-        if (strlen($this->Input->get('tid'))) {
+        if (strlen((string) $this->Input->get('tid'))) {
             $this->toggleVisibility($this->Input->get('tid'), $this->Input->get('state') === 1);
             $this->redirect($this->getReferer());
         }
@@ -750,7 +756,7 @@ class tl_dlh_googlemaps_elements extends Backend
             $icon = 'invisible.gif';
         }
 
-        return '<a href="' . $this->addToUrl($href) . '" title="' . specialchars($title) . '"' . $attributes . '>' . Image::getHtml($icon, $label) . '</a> ';
+        return '<a href="' . $this->addToUrl($href) . '" title="' . StringUtil::specialchars($title) . '"' . $attributes . '>' . Image::getHtml($icon, $label) . '</a> ';
     }
 
     /**
@@ -763,7 +769,7 @@ class tl_dlh_googlemaps_elements extends Backend
     {
         // Check permissions to publish
         if (!$this->User->isAdmin && !$this->User->hasAccess('tl_dlh_googlemaps_elements::published', 'alexf')) {
-            $this->log('Not enough permissions to publish/unpublish GM Element ID "' . $intId . '"', __METHOD__, TL_ERROR);
+            $this->log('Not enough permissions to publish/unpublish GM Element ID "' . $intId . '"', __METHOD__, ContaoContext::ERROR);
             $this->redirect('contao/main.php?act=error');
         }
 
@@ -789,7 +795,7 @@ class tl_dlh_googlemaps_elements extends Backend
         $this->log(
             'A new version of record "tl_dlh_googlemaps_elements.id=' . $intId . '" has been created' . $this->getParentEntries('tl_dlh_googlemaps', $intId),
             __METHOD__,
-            TL_GENERAL,
+            ContaoContext::GENERAL,
         );
     }
 
@@ -844,7 +850,7 @@ class tl_dlh_googlemaps_elements extends Backend
      */
     public function generateCoords($varValue, DataContainer $dc)
     {
-        return $varValue ? $varValue : GeoCode::getCoordinates($dc->activeRecord->geocoderAddress, $dc->activeRecord->geocoderCountry, 'de');
+        return $varValue ?: GeoCode::getCoordinates($dc->activeRecord->geocoderAddress, $dc->activeRecord->geocoderCountry, 'de');
     }
 
     /**
@@ -860,9 +866,7 @@ class tl_dlh_googlemaps_elements extends Backend
             ['{{link_url::', '}}'],
             '',
             $dc->value,
-        ) . '" onclick="Backend.getScrollOffset();Backend.openModalSelector({\'width\':765,\'title\':\'' . specialchars(
-            str_replace("'", "\\'", $GLOBALS['TL_LANG']['MOD']['page'][0]),
-        ) . '\',\'url\':this.href,\'id\':\'' . $dc->field . '\',\'tag\':\'ctrl_' . $dc->field . (Input::get('act') === 'editAll' ? '_' . $dc->id : '')
+        ) . '" onclick="Backend.getScrollOffset();Backend.openModalSelector({\'width\':765,\'title\':\'' . StringUtil::specialchars(str_replace("'", "\\'", $GLOBALS['TL_LANG']['MOD']['page'][0])) . '\',\'url\':this.href,\'id\':\'' . $dc->field . '\',\'tag\':\'ctrl_' . $dc->field . (Input::get('act') === 'editAll' ? '_' . $dc->id : '')
                . '\',\'self\':this});return false">' . Image::getHtml('pickpage.gif', $GLOBALS['TL_LANG']['MSC']['pagepicker'], 'style="vertical-align:top;cursor:pointer"')
                . '</a>';
     }
