@@ -1,6 +1,6 @@
 <?php
 
-namespace delahaye\googlemaps;
+namespace ContaoGraveyard\GoogleMapsBundle\widgets;
 
 class MapSizeWidget extends \ImageSize
 {
