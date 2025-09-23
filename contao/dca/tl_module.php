@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 use Contao\Backend;
 use Contao\DataContainer;
-use Contao\Image;
-use Contao\Input;
-use Contao\StringUtil;
 use Contao\System;
 use ContaoGraveyard\GoogleMapsBundle\Model\MapModel;
 
@@ -107,7 +104,14 @@ $GLOBALS['TL_DCA']['tl_module']['fields']['dlh_googlemap_url'] = [
     'exclude' => true,
     'search' => true,
     'inputType' => 'text',
-    'eval' => ['rgxp' => 'url', 'decodeEntities' => true, 'maxlength' => 255, 'dcaPicker' => true, 'fieldType' => 'radio', 'tl_class' => 'w50 wizard'],
+    'eval' => [
+        'rgxp' => 'url',
+        'decodeEntities' => true,
+        'maxlength' => 255,
+        'dcaPicker' => true,
+        'fieldType' => 'radio',
+        'tl_class' => 'w50 wizard',
+    ],
     'sql' => "varchar(255) NOT NULL default ''",
 ];
 

@@ -106,7 +106,14 @@ $GLOBALS['TL_DCA']['tl_content']['fields']['dlh_googlemap_url'] = [
     'exclude' => true,
     'search' => true,
     'inputType' => 'text',
-    'eval' => ['rgxp' => 'url', 'decodeEntities' => true, 'maxlength' => 255, 'dcaPicker' => true, 'fieldType' => 'radio', 'tl_class' => 'w50 wizard'],
+    'eval' => [
+        'rgxp' => 'url',
+        'decodeEntities' => true,
+        'maxlength' => 255,
+        'dcaPicker' => true,
+        'fieldType' => 'radio',
+        'tl_class' => 'w50 wizard',
+    ],
     'sql' => "varchar(255) NOT NULL default ''",
 ];
 
@@ -155,7 +162,11 @@ class tl_content_dlh_googlemaps extends Backend
         $router = System::getContainer()->get('router');
 
         while ($objMaps->next()) {
-            $return[$objMaps->id] = sprintf('%s <a href="%s">%s</a>', $objMaps->title, StringUtil::specialcharsUrl($router->generate('contao_backend', ['do' => 'dlh_googlemaps', 'act' => 'edit', 'id' => $objMaps->id])), Image::getHtml('edit.svg', $objMaps->title));
+            $return[$objMaps->id] = sprintf('%s <a href="%s">%s</a>', $objMaps->title, StringUtil::specialcharsUrl($router->generate('contao_backend', [
+                'do' => 'dlh_googlemaps',
+                'act' => 'edit',
+                'id' => $objMaps->id,
+            ])), Image::getHtml('edit.svg', $objMaps->title));
         }
 
         return $return;

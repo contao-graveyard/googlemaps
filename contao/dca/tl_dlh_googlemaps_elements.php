@@ -495,7 +495,15 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements'] = [
             'exclude' => true,
             'search' => true,
             'inputType' => 'text',
-            'eval' => ['rgxp' => 'url', 'decodeEntities' => true, 'maxlength' => 255, 'dcaPicker' => true, 'fieldType' => 'radio', 'tl_class' => 'w50 wizard', 'mandatory' => true],
+            'eval' => [
+                'rgxp' => 'url',
+                'decodeEntities' => true,
+                'maxlength' => 255,
+                'dcaPicker' => true,
+                'fieldType' => 'radio',
+                'tl_class' => 'w50 wizard',
+                'mandatory' => true,
+            ],
             'sql' => "varchar(255) NOT NULL default ''",
         ],
         'target' => [
@@ -640,8 +648,6 @@ class tl_dlh_googlemaps_elements extends Backend
      * Get the center coordinates of the map.
      *
      * @param string $varValue
-     *
-     * @return string
      */
     public function getDefaultCoords($varValue): string
     {
@@ -701,8 +707,6 @@ class tl_dlh_googlemaps_elements extends Backend
      * Get geo coordinates from address.
      *
      * @param string $varValue
-     *
-     * @return string
      */
     public function generateCoords($varValue, DataContainer $dc): string
     {

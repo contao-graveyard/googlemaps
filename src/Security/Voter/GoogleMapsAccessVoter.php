@@ -15,8 +15,9 @@ use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface
 
 class GoogleMapsAccessVoter extends AbstractDataContainerVoter
 {
-    public function __construct(private readonly AccessDecisionManagerInterface $accessDecisionManager)
-    {
+    public function __construct(
+        private readonly AccessDecisionManagerInterface $accessDecisionManager,
+    ) {
     }
 
     protected function getTable(): string

@@ -561,31 +561,25 @@ class tl_dlh_googlemaps extends Backend
     public function adjustPermissions(): void
     {
         // The oncreate_callback passes $insertId as second argument
-        if (func_num_args() == 4)
-        {
+        if (func_num_args() === 4) {
             $insertId = func_get_arg(1);
         }
 
         $user = BackendUser::getInstance();
 
-        if ($user->isAdmin)
-        {
+        if ($user->isAdmin) {
             return;
         }
 
         // Set root IDs
-        if (empty($user->dlh_googlemapss) || !is_array($user->dlh_googlemapss))
-        {
-            $root = array(0);
-        }
-        else
-        {
+        if (empty($user->dlh_googlemapss) || !is_array($user->dlh_googlemapss)) {
+            $root = [0];
+        } else {
             $root = $user->dlh_googlemapss;
         }
 
         // The archive is enabled already
-        if (in_array($insertId, $root))
-        {
+        if (in_array($insertId, $root, true)) {
             return;
         }
 
@@ -594,43 +588,38 @@ class tl_dlh_googlemaps extends Backend
         $objSessionBag = System::getContainer()->get('request_stack')->getSession()->getBag('contao_backend');
         $arrNew = $objSessionBag->get('new_records');
 
-        if (is_array($arrNew['tl_dlh_googlemaps']) && in_array($insertId, $arrNew['tl_dlh_googlemaps']))
-        {
+        if (is_array($arrNew['tl_dlh_googlemaps']) && in_array($insertId, $arrNew['tl_dlh_googlemaps'], true)) {
             // Add the permissions on group level
-            if ($user->inherit != 'custom')
-            {
-                $objGroup = $db->execute("SELECT id, dlh_googlemapss, dlh_googlemapsp FROM tl_user_group WHERE id IN(" . implode(',', array_map('\intval', $user->groups)) . ")");
+            if ($user->inherit !== 'custom') {
+                $objGroup = $db->execute('SELECT id, dlh_googlemapss, dlh_googlemapsp FROM tl_user_group WHERE id IN(' . implode(',', array_map('\intval', $user->groups)) . ')');
 
-                while ($objGroup->next())
-                {
+                while ($objGroup->next()) {
                     $arrGoogleMapsp = StringUtil::deserialize($objGroup->dlh_googlemapsp);
 
-                    if (is_array($arrGoogleMapsp) && in_array('create', $arrGoogleMapsp))
-                    {
+                    if (is_array($arrGoogleMapsp) && in_array('create', $arrGoogleMapsp, true)) {
                         $arrGoogleMapss = StringUtil::deserialize($objGroup->dlh_googlemapss, true);
                         $arrGoogleMapss[] = $insertId;
 
-                        $db->prepare("UPDATE tl_user_group SET dlh_googlemapss=? WHERE id=?")->execute(serialize($arrGoogleMapss), $objGroup->id);
+                        $db->prepare('UPDATE tl_user_group SET dlh_googlemapss=? WHERE id=?')->execute(serialize($arrGoogleMapss), $objGroup->id);
                     }
                 }
             }
 
             // Add the permissions on user level
-            if ($user->inherit != 'group')
-            {
+            if ($user->inherit !== 'group') {
                 $objUser = $db
-                    ->prepare("SELECT dlh_googlemapss, dlh_googlemapsp FROM tl_user WHERE id=?")
+                    ->prepare('SELECT dlh_googlemapss, dlh_googlemapsp FROM tl_user WHERE id=?')
                     ->limit(1)
-                    ->execute($user->id);
+                    ->execute($user->id)
+                ;
 
                 $arrGoogleMapsp = StringUtil::deserialize($objUser->dlh_googlemapsp);
 
-                if (is_array($arrGoogleMapsp) && in_array('create', $arrGoogleMapsp))
-                {
+                if (is_array($arrGoogleMapsp) && in_array('create', $arrGoogleMapsp, true)) {
                     $arrGoogleMapss = StringUtil::deserialize($objUser->dlh_googlemapss, true);
                     $arrGoogleMapss[] = $insertId;
 
-                    $db->prepare("UPDATE tl_user SET dlh_googlemapss=? WHERE id=?")->execute(serialize($arrGoogleMapss), $user->id);
+                    $db->prepare('UPDATE tl_user SET dlh_googlemapss=? WHERE id=?')->execute(serialize($arrGoogleMapss), $user->id);
                 }
             }
 
@@ -661,8 +650,6 @@ class tl_dlh_googlemaps extends Backend
      * Get geo coordinates from address.
      *
      * @param string $varValue
-     *
-     * @return string
      */
     public function generateCoords($varValue, DataContainer $dc): string
     {
