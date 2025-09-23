@@ -18,7 +18,6 @@ ArrayUtil::arrayInsert($GLOBALS['BE_MOD']['content'], count($GLOBALS['BE_MOD']['
 ]);
 
 $GLOBALS['FE_MOD']['miscellaneous']['dlh_googlemaps'] = \ContaoGraveyard\GoogleMapsBundle\ModuleMap::class;
-$GLOBALS['TL_CTE']['media']['dlh_googlemaps'] = \ContaoGraveyard\GoogleMapsBundle\ContentMap::class;
 
 $GLOBALS['BE_FFL']['mapSize'] = MapSizeWidget::class;
 

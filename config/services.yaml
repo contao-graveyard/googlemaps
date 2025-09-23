@@ -11,3 +11,11 @@ services:
         class: ContaoGraveyard\GoogleMapsBundle\Security\Voter\GoogleMapsElementsAccessVoter
         arguments:
             - '@security.access.decision_manager'
+
+    ContaoGraveyard\GoogleMapsBundle\Controller\ContentElement\GoogleMapsController:
+        tags:
+            -
+                type: dlh_googlemaps
+                name: contao.content_element
+                category: media
+                template: ce_dlh_googlemaps_default
