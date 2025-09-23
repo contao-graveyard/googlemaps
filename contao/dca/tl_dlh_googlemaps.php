@@ -5,15 +5,12 @@ declare(strict_types=1);
 use Contao\Backend;
 use Contao\BackendUser;
 use Contao\Config;
-use Contao\CoreBundle\Monolog\ContaoContext;
 use Contao\DataContainer;
 use Contao\DC_Table;
 use Contao\Image;
-use Contao\Input;
 use Contao\StringUtil;
 use Contao\System;
 use ContaoGraveyard\GoogleMapsBundle\GeoCode;
-use Psr\Log\LogLevel;
 
 $GLOBALS['TL_DCA']['tl_dlh_googlemaps'] = [
     // Config
@@ -22,9 +19,6 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps'] = [
         'ctable' => ['tl_dlh_googlemaps_elements'],
         'switchToEdit' => true,
         'enableVersioning' => true,
-        'onload_callback' => [
-            ['tl_dlh_googlemaps', 'checkPermission'],
-        ],
         'sql' => [
             'keys' => [
                 'id' => 'primary',
@@ -584,110 +578,6 @@ class tl_dlh_googlemaps extends Backend
     {
         parent::__construct();
         $this->import(BackendUser::class, 'User');
-    }
-
-    public function checkPermission(): void
-    {
-        if ($this->User->isAdmin) {
-            return;
-        }
-        // Set root IDs
-        if (!is_array($this->User->dlh_googlemapss) || $this->User->dlh_googlemapss === []) {
-            $root = [0];
-        } else {
-            $root = $this->User->dlh_googlemapss;
-        }
-        $GLOBALS['TL_DCA']['tl_dlh_googlemaps']['list']['sorting']['root'] = $root;
-        // Check permissions to add Maps
-        if (!$this->User->hasAccess('create', 'dlh_googlemapsp')) {
-            $GLOBALS['TL_DCA']['tl_dlh_googlemaps']['config']['closed'] = \true;
-        }
-
-        // Check current action
-        switch (Input::get('act')) {
-            case 'create':
-            case 'select':
-                // Allow
-                break;
-            case 'edit':
-                // Dynamically add the record to the user profile
-                if (!in_array(Input::get('id'), $root, true)) {
-                    $arrNew = $this->Session->get('new_records');
-                    if (is_array($arrNew['tl_dlh_googlemaps']) && in_array(Input::get('id'), $arrNew['tl_dlh_googlemaps'], true)) {
-                        // Add permissions on user level
-                        if ($this->User->inherit !== 'group') {
-                            $objUser = $this->Database->prepare('SELECT dlh_googlemapss, dlh_googlemapsp FROM tl_user WHERE id=?')
-                                ->limit(1)
-                                ->execute($this->User->id)
-                            ;
-                            $arrDlh_googlemapsp = StringUtil::deserialize($objUser->dlh_googlemapsp);
-                            if (is_array($arrDlh_googlemapsp) && in_array('create', $arrDlh_googlemapsp, true)) {
-                                $arrDlh_googlemapss = StringUtil::deserialize($objUser->dlh_googlemapss);
-                                $arrDlh_googlemapss[] = Input::get('id');
-                                $this->Database->prepare('UPDATE tl_user SET dlh_googlemapss=? WHERE id=?')
-                                    ->execute(serialize($arrDlh_googlemapss), $this->User->id)
-                                ;
-                            }
-                        }
-                        // Add permissions on group level
-                        if ($this->User->inherit !== 'custom') {
-                            $objGroup = $this->Database->execute('SELECT id, dlh_googlemapss, dlh_googlemapsp FROM tl_user_group WHERE id IN(' . implode(',', array_map('intval', $this->User->groups)) . ')');
-
-                            while ($objGroup->next()) {
-                                $arrDlh_googlemapsp = StringUtil::deserialize($objGroup->dlh_googlemapsp);
-                                if (is_array($arrDlh_googlemapsp) && in_array('create', $arrDlh_googlemapsp, true)) {
-                                    $arrDlh_googlemapss = StringUtil::deserialize($objGroup->dlh_googlemapss);
-                                    $arrDlh_googlemapss[] = Input::get('id');
-                                    $this->Database->prepare('UPDATE tl_user_group SET dlh_googlemapss=? WHERE id=?')
-                                        ->execute(serialize($arrDlh_googlemapss), $objGroup->id)
-                                    ;
-                                }
-                            }
-                        }
-                        // Add new element to the user object
-                        $root[] = Input::get('id');
-                        $this->User->dlh_googlemapss = $root;
-                    }
-                }
-            // no break;
-            case 'copy':
-            case 'delete':
-            case 'show':
-                if (!in_array(Input::get('id'), $root, true) || (Input::get('act') === 'delete' && !$this->User->hasAccess('delete', 'dlh_googlemapsp'))) {
-                    System::getContainer()->get('monolog.logger.contao')->log(
-                        LogLevel::ERROR,
-                        'Not enough permissions to ' . Input::get('act') . ' Map ID "' . Input::get('id') . '"',
-                        [
-                            'contao' => new ContaoContext(__METHOD__, ContaoContext::ERROR),
-                        ],
-                    );
-                    $this->redirect('contao/main.php?act=error');
-                }
-                break;
-            case 'editAll':
-            case 'deleteAll':
-            case 'overrideAll':
-                $session = $this->Session->getData();
-                if (Input::get('act') === 'deleteAll' && !$this->User->hasAccess('delete', 'dlh_googlemapsp')) {
-                    $session['CURRENT']['IDS'] = [];
-                } else {
-                    $session['CURRENT']['IDS'] = array_intersect($session['CURRENT']['IDS'], $root);
-                }
-                $this->Session->setData($session);
-                break;
-            default:
-                if ((string) Input::get('act') !== '') {
-                    System::getContainer()->get('monolog.logger.contao')->log(
-                        LogLevel::ERROR,
-                        'Not enough permissions to ' . Input::get('act') . ' Maps',
-                        [
-                            'contao' => new ContaoContext(__METHOD__, ContaoContext::ERROR),
-                        ],
-                    );
-                    $this->redirect('contao/main.php?act=error');
-                }
-                break;
-        }
     }
 
     /**

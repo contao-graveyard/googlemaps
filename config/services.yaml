@@ -1,3 +1,8 @@
 services:
     _defaults:
         autoconfigure: true
+
+    contao_graveyard_google_maps.security.google_maps_access_voter:
+        class: ContaoGraveyard\GoogleMapsBundle\Security\Voter\GoogleMapsAccessVoter
+        arguments:
+            - '@security.access.decision_manager'
