@@ -19,3 +19,11 @@ services:
                 name: contao.content_element
                 category: media
                 template: ce_dlh_googlemaps_default
+
+    ContaoGraveyard\GoogleMapsBundle\Controller\FrontendModule\GoogleMapsController:
+        tags:
+            -
+                type: dlh_googlemaps
+                name: contao.frontend_module
+                category: miscellaneous
+                template: mod_dlh_googlemaps_default
