@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace ContaoGraveyard\GoogleMapsBundle\Controller\ContentElement;
 
 use Contao\Config;
-use Contao\CoreBundle\Controller\ContentElement\AbstractContentElementController;
 use Contao\ContentModel;
+use Contao\CoreBundle\Controller\ContentElement\AbstractContentElementController;
+use Contao\CoreBundle\DependencyInjection\Attribute\AsContentElement;
 use Contao\FrontendTemplate;
 use Contao\PageModel;
 use Contao\StringUtil;
@@ -17,10 +18,13 @@ use ContaoGraveyard\GoogleMapsBundle\Model\MapModel;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+#[AsContentElement(
+    type: 'dlh_googlemaps',
+    category: 'media',
+    template: 'ce_dlh_googlemaps_default',
+)]
 class GoogleMapsController extends AbstractContentElementController
 {
-    public const string TYPE = 'dlh_googlemaps';
-
     protected function getResponse(Template $template, ContentModel $model, Request $request): Response
     {
         if (System::getContainer()->get('contao.routing.scope_matcher')->isBackendRequest(System::getContainer()->get('request_stack')->getCurrentRequest() ?? Request::create(''))) {

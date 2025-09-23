@@ -7,6 +7,7 @@ namespace ContaoGraveyard\GoogleMapsBundle\Controller\FrontendModule;
 use Contao\BackendTemplate;
 use Contao\Config;
 use Contao\CoreBundle\Controller\FrontendModule\AbstractFrontendModuleController;
+use Contao\CoreBundle\DependencyInjection\Attribute\AsFrontendModule;
 use Contao\FrontendTemplate;
 use Contao\ModuleModel;
 use Contao\PageModel;
@@ -18,10 +19,13 @@ use ContaoGraveyard\GoogleMapsBundle\Model\MapModel;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+#[AsFrontendModule(
+    type: 'dlh_googlemaps',
+    category: 'miscellaneous',
+    template: 'mod_dlh_googlemaps_default',
+)]
 class GoogleMapsController extends AbstractFrontendModuleController
 {
-    public const string TYPE = 'dlh_googlemaps';
-
     protected function getResponse(Template $template, ModuleModel $model, Request $request): Response
     {
         if (System::getContainer()->get('contao.routing.scope_matcher')->isBackendRequest(System::getContainer()->get('request_stack')->getCurrentRequest() ?? Request::create(''))) {
