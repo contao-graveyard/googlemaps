@@ -30,6 +30,8 @@ class GoogleMapsController extends AbstractContentElementController
             return new Response('<h1>' . $objMap->title . '</h1>');
         }
 
+        $this->parse($template, $model);
+
         return $template->getResponse();
     }
 
