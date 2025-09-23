@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Contao\Backend;
 use Contao\DataContainer;
+use Contao\Image;
+use Contao\StringUtil;
 use Contao\System;
 use ContaoGraveyard\GoogleMapsBundle\Model\MapModel;
 
@@ -74,7 +76,7 @@ $GLOBALS['TL_DCA']['tl_content']['fields']['dlh_googlemap_static'] = [
     'inputType' => 'checkbox',
     'eval' => [
         'submitOnChange' => true,
-        'tl_class' => 'clr m12',
+        'tl_class' => 'clr',
     ],
     'sql' => "char(1) NOT NULL default ''",
 ];
@@ -84,7 +86,7 @@ $GLOBALS['TL_DCA']['tl_content']['fields']['dlh_googlemap_nocss'] = [
     'exclude' => true,
     'inputType' => 'checkbox',
     'eval' => [
-        'tl_class' => 'clr m12',
+        'tl_class' => 'clr',
     ],
     'sql' => "char(1) NOT NULL default ''",
 ];
@@ -94,7 +96,7 @@ $GLOBALS['TL_DCA']['tl_content']['fields']['dlh_googlemap_tabs'] = [
     'exclude' => true,
     'inputType' => 'checkbox',
     'eval' => [
-        'tl_class' => 'clr m12',
+        'tl_class' => 'clr',
     ],
     'sql' => "char(1) NOT NULL default ''",
 ];
@@ -104,15 +106,7 @@ $GLOBALS['TL_DCA']['tl_content']['fields']['dlh_googlemap_url'] = [
     'exclude' => true,
     'search' => true,
     'inputType' => 'text',
-    'eval' => [
-        'rgxp' => 'url',
-        'decodeEntities' => true,
-        'maxlength' => 255,
-        'tl_class' => 'w50 wizard',
-    ],
-    'wizard' => [
-        ['tl_content', 'pagePicker'],
-    ],
+    'eval' => ['rgxp' => 'url', 'decodeEntities' => true, 'maxlength' => 255, 'dcaPicker' => true, 'fieldType' => 'radio', 'tl_class' => 'w50 wizard'],
     'sql' => "varchar(255) NOT NULL default ''",
 ];
 
@@ -123,7 +117,7 @@ $GLOBALS['TL_DCA']['tl_content']['fields']['dlh_googlemap_protected'] = [
     'default' => '',
     'eval' => [
         'submitOnChange' => true,
-        'tl_class' => 'clr m12',
+        'tl_class' => 'clr',
     ],
     'sql' => "char(1) NOT NULL default ''",
 ];
@@ -158,8 +152,10 @@ class tl_content_dlh_googlemaps extends Backend
             return [];
         }
 
+        $router = System::getContainer()->get('router');
+
         while ($objMaps->next()) {
-            $return[$objMaps->id] = sprintf('%s <a href="contao/main.php?do=dlh_googlemaps&act=edit&id=%s&rt=%s"><img src="system/themes/default/images/edit.gif" width="12" height="12"></a>', $objMaps->title, $objMaps->id, System::getContainer()->get('contao.csrf.token_manager')->getDefaultTokenValue());
+            $return[$objMaps->id] = sprintf('%s <a href="%s">%s</a>', $objMaps->title, StringUtil::specialcharsUrl($router->generate('contao_backend', ['do' => 'dlh_googlemaps', 'act' => 'edit', 'id' => $objMaps->id])), Image::getHtml('edit.svg', $objMaps->title));
         }
 
         return $return;

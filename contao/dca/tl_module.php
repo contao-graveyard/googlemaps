@@ -107,15 +107,7 @@ $GLOBALS['TL_DCA']['tl_module']['fields']['dlh_googlemap_url'] = [
     'exclude' => true,
     'search' => true,
     'inputType' => 'text',
-    'eval' => [
-        'rgxp' => 'url',
-        'decodeEntities' => true,
-        'maxlength' => 255,
-        'tl_class' => 'w50 wizard',
-    ],
-    'wizard' => [
-        ['tl_module_dlh_googlemaps', 'pagePicker'],
-    ],
+    'eval' => ['rgxp' => 'url', 'decodeEntities' => true, 'maxlength' => 255, 'dcaPicker' => true, 'fieldType' => 'radio', 'tl_class' => 'w50 wizard'],
     'sql' => "varchar(255) NOT NULL default ''",
 ];
 
@@ -208,23 +200,5 @@ class tl_module_dlh_googlemaps extends Backend
         }
 
         return $return;
-    }
-
-    /**
-     * Return the link picker wizard.
-     */
-    public function pagePicker(DataContainer $dc): string
-    {
-        return ' <a href="contao/page.php?do=' . Input::get('do') . '&amp;table=' . $dc->table . '&amp;field=' . $dc->field . '&amp;value=' . str_replace(
-            ['{{link_url::', '}}'],
-            '',
-            (string) $dc->value,
-        ) . '" title="' . StringUtil::specialchars($GLOBALS['TL_LANG']['MSC']['pagepicker']) . '" onclick="Backend.getScrollOffset();Backend.openModalSelector({\'width\':765,\'title\':\''
-               . StringUtil::specialchars(str_replace("'", "\\'", (string) $GLOBALS['TL_LANG']['MOD']['page'][0])) . '\',\'url\':this.href,\'id\':\'' . $dc->field . '\',\'tag\':\'ctrl_' . $dc->field
-               . (Input::get('act') === 'editAll' ? '_' . $dc->id : '') . '\',\'self\':this});return false">' . Image::getHtml(
-                   'pickpage.gif',
-                   $GLOBALS['TL_LANG']['MSC']['pagepicker'],
-                   'style="vertical-align:top;cursor:pointer"',
-               ) . '</a>';
     }
 }
