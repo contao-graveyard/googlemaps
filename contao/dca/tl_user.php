@@ -30,6 +30,5 @@ $GLOBALS['TL_DCA']['tl_user']['fields']['dlh_googlemapsp'] = [
 PaletteManipulator::create()
     ->addLegend('dlh_googlemaps_legend', 'formp', PaletteManipulator::POSITION_AFTER)
     ->addField(['dlh_googlemapss', 'dlh_googlemapsp'], 'dlh_googlemaps_legend', PaletteManipulator::POSITION_APPEND)
-    ->applyToPalette('extend', 'tl_user')
-    ->applyToPalette('custom', 'tl_user')
+    ->applyToPalette('default', 'tl_user')
 ;

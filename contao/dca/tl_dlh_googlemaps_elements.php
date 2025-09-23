@@ -703,14 +703,10 @@ class tl_dlh_googlemaps_elements extends Backend
 
     /**
      * Return the "toggle visibility" button.
-     *
-     * @param string $label
-     * @param string $title
-     * @param string $icon
      */
-    public function toggleIcon(array $row, string $href, $label, $title, $icon, string $attributes): string
+    public function toggleIcon(array $row, string|null $href, string $label, string $title, string|null $icon, string $attributes): string
     {
-        if (Input::get('tid') !== '') {
+        if (!empty(Input::get('tid'))) {
             $this->toggleVisibility(Input::get('tid'), Input::get('state') === 1);
             $this->redirect($this->getReferer());
         }
@@ -750,7 +746,7 @@ class tl_dlh_googlemaps_elements extends Backend
         $objVersions->initialize();
 
         // Trigger the save_callback
-        if (is_array($GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['fields']['published']['save_callback'])) {
+        if (is_array($GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['fields']['published']['save_callback'] ?? null)) {
             foreach ($GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['fields']['published']['save_callback'] as $callback) {
                 if (is_array($callback)) {
                     $this->import($callback[0]);

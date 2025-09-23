@@ -1,5 +1,5 @@
 <?php
-if($_COOKIE['dlh_googlemaps'] || $this->map['protected']!='1'):
+if(isset($_COOKIE['dlh_googlemaps']) || $this->map['protected']!='1'):
 $GLOBALS['TL_JAVASCRIPT'][] = 'https://maps.googleapis.com/maps/api/js?key=' . $this->map['key'] . '&language=' . $this->map['language'];
 $this->map['privacy'] == '';
 endif;
@@ -12,13 +12,13 @@ endif;
 <<?= $this->hl; ?>><?= $this->headline; ?></<?= $this->hl; ?>>
 <?php endif; ?>
 
-<div class="dlh_googlemap block" id="dlh_googlemap_<?= $this->map['id']; ?>" style="<?= $this->map['mapSize']['position'].$this->map['mapSize']['width'].$this->map['mapSize']['height'].$this->map['mapSize']['padding']; ?>"><?php if($_COOKIE['dlh_googlemaps'] || $this->map['protected']!='1'): ?><noscript><p><?= ($this->map['staticMapNoscript'] ? $this->map['staticMap'] : $this->labels['noscript']); ?></p></noscript><?php else: ?><div id="confirm-googlemaps" onClick="gmap<?= $this->map['id']; ?>_allow()"><?php echo ($this->map['protected']=='1' && $this->map['privacy']=='') ? $this->labels['privacy'] : $this->map['privacy']; ?></div><?php endif; ?></div>
+<div class="dlh_googlemap block" id="dlh_googlemap_<?= $this->map['id']; ?>" style="<?= $this->map['mapSize']['position'].$this->map['mapSize']['width'].$this->map['mapSize']['height'].$this->map['mapSize']['padding']; ?>"><?php if(isset($_COOKIE['dlh_googlemaps']) || $this->map['protected']!='1'): ?><noscript><p><?= ($this->map['staticMapNoscript'] ? $this->map['staticMap'] : $this->labels['noscript']); ?></p></noscript><?php else: ?><div id="confirm-googlemaps" onClick="gmap<?= $this->map['id']; ?>_allow()"><?php echo ($this->map['protected']=='1' && $this->map['privacy']=='') ? $this->labels['privacy'] : $this->map['privacy']; ?></div><?php endif; ?></div>
 
 <script>
 
 function gmap<?= $this->map['id']; ?>_allow() {
     document.cookie = 'dlh_googlemaps=ok; max-age=<?= $GLOBALS['TL_CONFIG']['dlh_googlemaps']['cookiedays']; ?> ; path=/';
-   
+
     var mapsSrc = document.createElement('script');
     mapsSrc.type = 'text/javascript';
     mapsSrc.src = 'https://maps.googleapis.com/maps/api/js?key=<?= $this->map['key']; ?>&language=<?= $this->map['language']; ?>';
@@ -29,7 +29,7 @@ function gmap<?= $this->map['id']; ?>_allow() {
 function gmap<?= $this->map['id']; ?>_initialize() {
 
     if(!window.google){
-        return false; 
+        return false;
     }
 
 	var gmap<?= $this->map['id']; ?>_Options = {
@@ -42,7 +42,7 @@ function gmap<?= $this->map['id']; ?>_initialize() {
 		, scrollwheel: <?= $this->map['scrollwheel']; ?>
 
 
-        <?php if ($this->map['useMapTypeControl']) : ?>
+        <?php if (isset($this->map['useMapTypeControl'])) : ?>
 		, mapTypeControl: true
 		, mapTypeControlOptions: {
 			style: google.maps.MapTypeControlStyle.<?= $this->map['mapTypeControlStyle']; ?>
@@ -60,7 +60,7 @@ function gmap<?= $this->map['id']; ?>_initialize() {
     	<?php endif; ?>
 
 
-        <?php if ($this->map['useOverviewMapControl']) : ?>
+        <?php if (isset($this->map['useOverviewMapControl'])) : ?>
         , overviewMapControl: true
         , overviewMapControlOptions: {
             opened: <?= ($this->map['overviewMapControlOpened'] ? 'true':'false'); ?>
@@ -70,7 +70,7 @@ function gmap<?= $this->map['id']; ?>_initialize() {
         <?php endif; ?>
 
 
-        <?php if ($this->map['useStreetViewControl']) : ?>
+        <?php if (isset($this->map['useStreetViewControl'])) : ?>
         , streetViewControl: true
         , streetViewControlOptions: {
             position: google.maps.ControlPosition.<?= $this->map['streetViewControlPos']; ?>
@@ -80,7 +80,7 @@ function gmap<?= $this->map['id']; ?>_initialize() {
         <?php endif; ?>
 
 
-        <?php if ($this->map['useRotateControl']) : ?>
+        <?php if (isset($this->map['useRotateControl'])) : ?>
         , rotateControl: true
         , rotateControlOptions: {
             position: google.maps.ControlPosition.<?= $this->map['rotateControlPos']; ?>
@@ -90,7 +90,7 @@ function gmap<?= $this->map['id']; ?>_initialize() {
         <?php endif; ?>
 
 
-        <?php if ($this->map['usePanControl']) : ?>
+        <?php if (isset($this->map['usePanControl'])) : ?>
         , panControl: true
         , panControlOptions: {
             position: google.maps.ControlPosition.<?= $this->map['panControlPos']; ?>
@@ -100,7 +100,7 @@ function gmap<?= $this->map['id']; ?>_initialize() {
         <?php endif; ?>
 
 
-        <?php if ($this->map['useZoomControl']) : ?>
+        <?php if (isset($this->map['useZoomControl'])) : ?>
 		, zoomControl: true
 		, zoomControlOptions: {
 			style: google.maps.ZoomControlStyle.<?= $this->map['zoomControlStyle']; ?>,
@@ -111,7 +111,7 @@ function gmap<?= $this->map['id']; ?>_initialize() {
 		<?php endif; ?>
 
 
-		<?php if ($this->map['useScaleControl']) : ?>
+		<?php if (isset($this->map['useScaleControl'])) : ?>
 		, scaleControl: true
 		, scaleControlOptions: {
 			position: google.maps.ControlPosition.<?= $this->map['scaleControlPos']; ?>
@@ -121,7 +121,7 @@ function gmap<?= $this->map['id']; ?>_initialize() {
 		<?php endif; ?>
 
 
-		<?php if ($this->map['parameter']) : ?>
+		<?php if (isset($this->map['parameter'])) : ?>
 		, <?= $this->map['parameter']; ?>
 		<?php endif; ?>
 
@@ -137,7 +137,7 @@ function gmap<?= $this->map['id']; ?>_initialize() {
     var gmap<?= $this->map['id']; ?> = new google.maps.Map(document.getElementById("dlh_googlemap_<?= $this->map['id']; ?>"), gmap<?= $this->map['id']; ?>_Options);
     var gmap<?= $this->map['id']; ?>_markers = [];
 
-    <?php if ($this->map['moreParameter']) : echo $this->map['moreParameter']; endif; ?>
+    <?php if (isset($this->map['moreParameter'])) : echo $this->map['moreParameter']; endif; ?>
 
     <?php
     // Auto-generated map elements

@@ -120,7 +120,7 @@ class GeoCode
             $xml = new \SimpleXMLElement($curlVal);
             if ($xml) {
                 self::errorHandler($xml->status, $xml->error_message);
-                $strValue = $xml->result->geometry->location->lat . ',' . $xml->result->geometry->location->lng;
+                $strValue = $xml->result?->geometry?->location?->lat . ',' . $xml->result?->geometry?->location?->lng;
             }
         }
 
@@ -130,7 +130,7 @@ class GeoCode
     /**
      * handle the Google Maps API error states and show them in the backend.
      */
-    protected static function errorHandler(string|null $strStatus, string|null $strMessage): void
+    protected static function errorHandler(\SimpleXMLElement|null $strStatus, \SimpleXMLElement|null $strMessage): void
     {
         if ($strStatus === null || $strStatus === '' || $strStatus === '0' || $strStatus === 'OK') {
             return;
