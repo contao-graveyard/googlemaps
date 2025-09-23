@@ -206,11 +206,11 @@
 			<source>Add a new Google Map</source>
 			<target>افزودن یک نقشه گوگل جدید</target>
 		</trans-unit>
-        <trans-unit id="tl_dlh_googlemaps.edit.0">
+        <trans-unit id="tl_dlh_googlemaps.children.0">
 			<source>Edit Google Map</source>
 			<target>ویرایش نقشه گوگل</target>
 		</trans-unit>
-        <trans-unit id="tl_dlh_googlemaps.edit.1">
+        <trans-unit id="tl_dlh_googlemaps.children.1">
 			<source>Edit the Google Map ID %s</source>
 			<target>ویرایش نقشه گوگل شناسه %s</target>
 		</trans-unit>
@@ -232,10 +232,10 @@
         <trans-unit id="tl_dlh_googlemaps.show.1">
 			<source>Show Google Map ID %s details</source>
 		</trans-unit>
-        <trans-unit id="tl_dlh_googlemaps.editheader.0">
+        <trans-unit id="tl_dlh_googlemaps.edit.0">
 			<source>Edit Google Map settings</source>
 		</trans-unit>
-        <trans-unit id="tl_dlh_googlemaps.editheader.1">
+        <trans-unit id="tl_dlh_googlemaps.edit.1">
 			<source>Edit the settings of Google Map ID %s</source>
 		</trans-unit>
         <trans-unit id="tl_dlh_googlemaps.title_legend">

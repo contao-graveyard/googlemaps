@@ -47,43 +47,14 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps'] = [
             'label_callback' => ['tl_dlh_googlemaps', 'listRecords'],
         ],
         'global_operations' => [
-            'all' => [
-                'label' => &$GLOBALS['TL_LANG']['MSC']['all'],
-                'href' => 'act=select',
-                'class' => 'header_edit_all',
-                'attributes' => 'onclick="Backend.getScrollOffset();" accesskey="e"',
-            ],
+            'all',
         ],
         'operations' => [
-            'edit' => [
-                'label' => &$GLOBALS['TL_LANG']['tl_dlh_googlemaps']['edit'],
-                'href' => 'table=tl_dlh_googlemaps_elements',
-                'icon' => 'edit.gif',
-                'attributes' => 'class="contextmenu"',
-            ],
-            'editheader' => [
-                'label' => &$GLOBALS['TL_LANG']['tl_dlh_googlemaps']['editheader'],
-                'href' => 'act=edit',
-                'icon' => 'header.gif',
-                'button_callback' => ['tl_dlh_googlemaps', 'editHeader'],
-                'attributes' => 'class="edit-header"',
-            ],
-            'copy' => [
-                'label' => &$GLOBALS['TL_LANG']['tl_dlh_googlemaps']['copy'],
-                'href' => 'act=copy',
-                'icon' => 'copy.gif',
-            ],
-            'delete' => [
-                'label' => &$GLOBALS['TL_LANG']['tl_dlh_googlemaps']['delete'],
-                'href' => 'act=delete',
-                'icon' => 'delete.gif',
-                'attributes' => 'onclick="if (!confirm(\'' . ($GLOBALS['TL_LANG']['MSC']['deleteConfirm'] ?? null) . '\')) return false; Backend.getScrollOffset();"',
-            ],
-            'show' => [
-                'label' => &$GLOBALS['TL_LANG']['tl_dlh_googlemaps']['show'],
-                'href' => 'act=show',
-                'icon' => 'show.gif',
-            ],
+            'edit',
+            'children',
+            'copy',
+            'delete',
+            'show',
         ],
     ],
 

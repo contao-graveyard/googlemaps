@@ -230,11 +230,11 @@
 			<source>Add a new Google Map</source>
 			<target>Ajouter une nouvelle Google Map</target>
 		</trans-unit>
-        <trans-unit id="tl_dlh_googlemaps.edit.0">
+        <trans-unit id="tl_dlh_googlemaps.children.0">
 			<source>Edit Google Map</source>
 			<target>Editer Google Map</target>
 		</trans-unit>
-        <trans-unit id="tl_dlh_googlemaps.edit.1">
+        <trans-unit id="tl_dlh_googlemaps.children.1">
 			<source>Edit the Google Map ID %s</source>
 			<target>Edit la Google Map ID %s</target>
 		</trans-unit>
@@ -262,11 +262,11 @@
 			<source>Show Google Map ID %s details</source>
 			<target>Voir les détails de la Google Map ID %s</target>
 		</trans-unit>
-        <trans-unit id="tl_dlh_googlemaps.editheader.0">
+        <trans-unit id="tl_dlh_googlemaps.edit.0">
 			<source>Edit Google Map settings</source>
 			<target>Editer les paramétres Google Map</target>
 		</trans-unit>
-        <trans-unit id="tl_dlh_googlemaps.editheader.1">
+        <trans-unit id="tl_dlh_googlemaps.edit.1">
 			<source>Edit the settings of Google Map ID %s</source>
 			<target>Editer les paramétres de la  Google Map ID %s</target>
 		</trans-unit>

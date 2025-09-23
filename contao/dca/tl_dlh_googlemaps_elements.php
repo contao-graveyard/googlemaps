@@ -4,18 +4,15 @@ declare(strict_types=1);
 
 use Contao\Backend;
 use Contao\BackendUser;
-use Contao\CoreBundle\Monolog\ContaoContext;
 use Contao\DataContainer;
 use Contao\DC_Table;
 use Contao\Image;
 use Contao\Input;
 use Contao\StringUtil;
 use Contao\System;
-use Contao\Versions;
 use ContaoGraveyard\GoogleMapsBundle\GeoCode;
 use ContaoGraveyard\GoogleMapsBundle\Model\ElementModel;
 use ContaoGraveyard\GoogleMapsBundle\Model\MapModel;
-use Psr\Log\LogLevel;
 
 $this->loadLanguageFile('tl_content');
 
@@ -45,46 +42,15 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements'] = [
             'child_record_callback' => ['tl_dlh_googlemaps_elements', 'listElements'],
         ],
         'global_operations' => [
-            'all' => [
-                'label' => &$GLOBALS['TL_LANG']['MSC']['all'],
-                'href' => 'act=select',
-                'class' => 'header_edit_all',
-                'attributes' => 'onclick="Backend.getScrollOffset();" accesskey="e"',
-            ],
+            'all',
         ],
         'operations' => [
-            'edit' => [
-                'label' => &$GLOBALS['TL_LANG']['tl_dlh_googlemaps_elements']['edit'],
-                'href' => 'act=edit',
-                'icon' => 'edit.gif',
-            ],
-            'copy' => [
-                'label' => &$GLOBALS['TL_LANG']['tl_dlh_googlemaps_elements']['copy'],
-                'href' => 'act=paste&amp;mode=copy',
-                'icon' => 'copy.gif',
-            ],
-            'cut' => [
-                'label' => &$GLOBALS['TL_LANG']['tl_dlh_googlemaps_elements']['cut'],
-                'href' => 'act=paste&amp;mode=cut',
-                'icon' => 'cut.gif',
-            ],
-            'delete' => [
-                'label' => &$GLOBALS['TL_LANG']['tl_dlh_googlemaps_elements']['delete'],
-                'href' => 'act=delete',
-                'icon' => 'delete.gif',
-                'attributes' => 'onclick="if (!confirm(\'' . ($GLOBALS['TL_LANG']['MSC']['deleteConfirm'] ?? null) . '\')) return false; Backend.getScrollOffset();"',
-            ],
-            'toggle' => [
-                'label' => &$GLOBALS['TL_LANG']['tl_dlh_googlemaps_elements']['toggle'],
-                'icon' => 'visible.gif',
-                'attributes' => 'onclick="Backend.getScrollOffset(); return AjaxRequest.toggleVisibility(this, %s);"',
-                'button_callback' => ['tl_dlh_googlemaps_elements', 'toggleIcon'],
-            ],
-            'show' => [
-                'label' => &$GLOBALS['TL_LANG']['tl_dlh_googlemaps_elements']['show'],
-                'href' => 'act=show',
-                'icon' => 'show.gif',
-            ],
+            'edit',
+            'copy',
+            'cut',
+            'delete',
+            'toggle',
+            'show',
         ],
     ],
 
@@ -699,75 +665,6 @@ class tl_dlh_googlemaps_elements extends Backend
         $objElement->save();
 
         return $objMap->center;
-    }
-
-    /**
-     * Return the "toggle visibility" button.
-     */
-    public function toggleIcon(array $row, string|null $href, string $label, string $title, string|null $icon, string $attributes): string
-    {
-        if (!empty(Input::get('tid'))) {
-            $this->toggleVisibility(Input::get('tid'), Input::get('state') === 1);
-            $this->redirect($this->getReferer());
-        }
-
-        // Check permissions AFTER checking the tid, so hacking attempts are logged
-        if (!$this->User->isAdmin && !$this->User->hasAccess('tl_dlh_googlemaps_elements::published', 'alexf')) {
-            return '';
-        }
-
-        $href .= '&amp;tid=' . $row['id'] . '&amp;state=' . ($row['published'] ? '' : 1);
-
-        if (!$row['published']) {
-            $icon = 'invisible.gif';
-        }
-
-        return '<a href="' . $this->addToUrl($href) . '" title="' . StringUtil::specialchars($title) . '"' . $attributes . '>' . Image::getHtml($icon, $label) . '</a> ';
-    }
-
-    /**
-     * Disable/enable an element.
-     */
-    public function toggleVisibility(string $intId, bool $blnVisible): void
-    {
-        // Check permissions to publish
-        if (!$this->User->isAdmin && !$this->User->hasAccess('tl_dlh_googlemaps_elements::published', 'alexf')) {
-            System::getContainer()->get('monolog.logger.contao')->log(
-                LogLevel::ERROR,
-                'Not enough permissions to publish/unpublish GM Element ID "' . $intId . '"',
-                [
-                    'contao' => new ContaoContext(__METHOD__, ContaoContext::ERROR),
-                ],
-            );
-            $this->redirect('contao/main.php?act=error');
-        }
-
-        $objVersions = new Versions('tl_dlh_googlemaps_elements', $intId);
-        $objVersions->initialize();
-
-        // Trigger the save_callback
-        if (is_array($GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['fields']['published']['save_callback'] ?? null)) {
-            foreach ($GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['fields']['published']['save_callback'] as $callback) {
-                if (is_array($callback)) {
-                    $this->import($callback[0]);
-                    $blnVisible = $this->{$callback[0]}->{$callback[1]}($blnVisible, $this);
-                } elseif (is_callable($callback)) {
-                    $blnVisible = $callback($blnVisible, $this);
-                }
-            }
-        }
-
-        // Update the database
-        $this->Database->prepare('UPDATE tl_dlh_googlemaps_elements SET tstamp=' . time() . ", published='" . ($blnVisible ? 1 : '') . "' WHERE id=?")->execute($intId);
-
-        $objVersions->create();
-        System::getContainer()->get('monolog.logger.contao')->log(
-            LogLevel::INFO,
-            'A new version of record "tl_dlh_googlemaps_elements.id=' . $intId . '" has been created' . $this->getParentEntries('tl_dlh_googlemaps', $intId),
-            [
-                'contao' => new ContaoContext(__METHOD__, ContaoContext::GENERAL),
-            ],
-        );
     }
 
     /**
