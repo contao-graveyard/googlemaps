@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace ContaoGraveyard\GoogleMapsBundle\Controller\ContentElement;
 
+use Contao\BackendTemplate;
 use Contao\Config;
 use Contao\ContentModel;
 use Contao\CoreBundle\Controller\ContentElement\AbstractContentElementController;
 use Contao\CoreBundle\DependencyInjection\Attribute\AsContentElement;
+use Contao\CoreBundle\Routing\ScopeMatcher;
 use Contao\FrontendTemplate;
 use Contao\PageModel;
 use Contao\StringUtil;
-use Contao\System;
 use Contao\Template;
 use ContaoGraveyard\GoogleMapsBundle\GoogleMap;
-use ContaoGraveyard\GoogleMapsBundle\Model\MapModel;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -25,16 +25,18 @@ use Symfony\Component\HttpFoundation\Response;
 )]
 class GoogleMapsController extends AbstractContentElementController
 {
+    public function __construct(
+        private readonly ScopeMatcher $scopeMatcher,
+    ) {
+    }
+
     protected function getResponse(Template $template, ContentModel $model, Request $request): Response
     {
-        if (System::getContainer()->get('contao.routing.scope_matcher')->isBackendRequest(System::getContainer()->get('request_stack')->getCurrentRequest() ?? Request::create(''))) {
-            // get map data
-            $objMap = MapModel::findById($model->dlh_googlemap);
-
-            return new Response('<h1>' . $objMap->title . '</h1>');
+        if ($this->scopeMatcher->isBackendRequest($request)) {
+            $template = new BackendTemplate('be_wildcard');
+        } else {
+            $this->parse($template, $model);
         }
-
-        $this->parse($template, $model);
 
         return $template->getResponse();
     }

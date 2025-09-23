@@ -8,14 +8,13 @@ use Contao\BackendTemplate;
 use Contao\Config;
 use Contao\CoreBundle\Controller\FrontendModule\AbstractFrontendModuleController;
 use Contao\CoreBundle\DependencyInjection\Attribute\AsFrontendModule;
+use Contao\CoreBundle\Routing\ScopeMatcher;
 use Contao\FrontendTemplate;
 use Contao\ModuleModel;
 use Contao\PageModel;
 use Contao\StringUtil;
-use Contao\System;
 use Contao\Template;
 use ContaoGraveyard\GoogleMapsBundle\GoogleMap;
-use ContaoGraveyard\GoogleMapsBundle\Model\MapModel;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -26,30 +25,22 @@ use Symfony\Component\HttpFoundation\Response;
 )]
 class GoogleMapsController extends AbstractFrontendModuleController
 {
+    public function __construct(
+        private readonly ScopeMatcher $scopeMatcher,
+    ) {
+    }
+
     protected function getResponse(Template $template, ModuleModel $model, Request $request): Response
     {
-        if (System::getContainer()->get('contao.routing.scope_matcher')->isBackendRequest(System::getContainer()->get('request_stack')->getCurrentRequest() ?? Request::create(''))) {
-            $objMap = MapModel::findById($model->dlh_googlemap);
-
+        if ($this->scopeMatcher->isBackendRequest($request)) {
             $template = new BackendTemplate('be_wildcard');
-
-            $template->wildcard = '### ' . mb_strtoupper((string) $GLOBALS['TL_LANG']['FMD']['dlh_googlemaps'][0]) . ' ###';
-            $template->title = $model->headline;
-            $template->id = $model->dlh_googlemap;
-            $template->link = $objMap->title;
-            $template->href = 'contao/main.php?do=themes&amp;table=tl_module&amp;act=edit&amp;id=' . $model->id;
-
-            return $template->getResponse();
+        } else {
+            $this->parse($template, $model);
         }
-
-        $this->parse($template, $model);
 
         return $template->getResponse();
     }
 
-    /**
-     * Generate the module.
-     */
     protected function parse(Template &$template, ModuleModel $model): void
     {
         global $objPage;

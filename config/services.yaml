@@ -12,6 +12,10 @@ services:
         arguments:
             - '@security.access.decision_manager'
 
-    ContaoGraveyard\GoogleMapsBundle\Controller\ContentElement\GoogleMapsController: ~
+    ContaoGraveyard\GoogleMapsBundle\Controller\ContentElement\GoogleMapsController:
+        arguments:
+            - '@contao.routing.scope_matcher'
 
-    ContaoGraveyard\GoogleMapsBundle\Controller\FrontendModule\GoogleMapsController: ~
+    ContaoGraveyard\GoogleMapsBundle\Controller\FrontendModule\GoogleMapsController:
+        arguments:
+            - '@contao.routing.scope_matcher'
