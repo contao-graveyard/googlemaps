@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Contao\Backend;
 use Contao\BackendUser;
 use Contao\Config;
+use Contao\Database;
 use Contao\DataContainer;
 use Contao\DC_Table;
 use Contao\Image;
@@ -19,6 +20,12 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps'] = [
         'ctable' => ['tl_dlh_googlemaps_elements'],
         'switchToEdit' => true,
         'enableVersioning' => true,
+        'oncreate_callback' => [
+            ['tl_dlh_googlemaps', 'adjustPermissions'],
+        ],
+        'oncopy_callback' => [
+            ['tl_dlh_googlemaps', 'adjustPermissions'],
+        ],
         'sql' => [
             'keys' => [
                 'id' => 'primary',
@@ -578,6 +585,88 @@ class tl_dlh_googlemaps extends Backend
     {
         parent::__construct();
         $this->import(BackendUser::class, 'User');
+    }
+
+    public function adjustPermissions(): void
+    {
+        // The oncreate_callback passes $insertId as second argument
+        if (func_num_args() == 4)
+        {
+            $insertId = func_get_arg(1);
+        }
+
+        $user = BackendUser::getInstance();
+
+        if ($user->isAdmin)
+        {
+            return;
+        }
+
+        // Set root IDs
+        if (empty($user->dlh_googlemapss) || !is_array($user->dlh_googlemapss))
+        {
+            $root = array(0);
+        }
+        else
+        {
+            $root = $user->dlh_googlemapss;
+        }
+
+        // The archive is enabled already
+        if (in_array($insertId, $root))
+        {
+            return;
+        }
+
+        $db = Database::getInstance();
+
+        $objSessionBag = System::getContainer()->get('request_stack')->getSession()->getBag('contao_backend');
+        $arrNew = $objSessionBag->get('new_records');
+
+        if (is_array($arrNew['tl_dlh_googlemaps']) && in_array($insertId, $arrNew['tl_dlh_googlemaps']))
+        {
+            // Add the permissions on group level
+            if ($user->inherit != 'custom')
+            {
+                $objGroup = $db->execute("SELECT id, dlh_googlemapss, dlh_googlemapsp FROM tl_user_group WHERE id IN(" . implode(',', array_map('\intval', $user->groups)) . ")");
+
+                while ($objGroup->next())
+                {
+                    $arrGoogleMapsp = StringUtil::deserialize($objGroup->dlh_googlemapsp);
+
+                    if (is_array($arrGoogleMapsp) && in_array('create', $arrGoogleMapsp))
+                    {
+                        $arrGoogleMapss = StringUtil::deserialize($objGroup->dlh_googlemapss, true);
+                        $arrGoogleMapss[] = $insertId;
+
+                        $db->prepare("UPDATE tl_user_group SET dlh_googlemapss=? WHERE id=?")->execute(serialize($arrGoogleMapss), $objGroup->id);
+                    }
+                }
+            }
+
+            // Add the permissions on user level
+            if ($user->inherit != 'group')
+            {
+                $objUser = $db
+                    ->prepare("SELECT dlh_googlemapss, dlh_googlemapsp FROM tl_user WHERE id=?")
+                    ->limit(1)
+                    ->execute($user->id);
+
+                $arrGoogleMapsp = StringUtil::deserialize($objUser->dlh_googlemapsp);
+
+                if (is_array($arrGoogleMapsp) && in_array('create', $arrGoogleMapsp))
+                {
+                    $arrGoogleMapss = StringUtil::deserialize($objUser->dlh_googlemapss, true);
+                    $arrGoogleMapss[] = $insertId;
+
+                    $db->prepare("UPDATE tl_user SET dlh_googlemapss=? WHERE id=?")->execute(serialize($arrGoogleMapss), $user->id);
+                }
+            }
+
+            // Add the new element to the user object
+            $root[] = $insertId;
+            $user->dlh_googlemapss = $root;
+        }
     }
 
     /**
