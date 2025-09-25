@@ -55,7 +55,7 @@
         "depcheck": "@php vendor/bin/composer-dependency-analyser --config=depcheck.php",
         "ecs": "@php vendor/bin/ecs check --fix",
         "rector": "@php vendor/bin/rector --debug",
-        "phpstan": "@php vendor/bin/phpstan analyze",
+        "phpstan": "@php vendor/bin/phpstan analyze"
     },
     "extra": {
         "contao-manager-plugin": "ContaoGraveyard\\GoogleMapsBundle\\ContaoManager\\Plugin"
