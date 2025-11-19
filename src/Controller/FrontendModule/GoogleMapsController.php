@@ -34,7 +34,8 @@ class GoogleMapsController extends AbstractFrontendModuleController
     {
         if ($this->scopeMatcher->isBackendRequest($request)) {
             $template = new BackendTemplate('be_wildcard');
-        } else {
+        }
+        else {
             $this->parse($template, $model);
         }
 

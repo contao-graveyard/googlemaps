@@ -158,7 +158,7 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements'] = [
             'exclude' => true,
             'filter' => true,
             'inputType' => 'select',
-            'options_callback' => static fn () => array_change_key_case(System::getContainer()->get('contao.intl.countries')->getCountries()),
+            'options_callback' => static fn (): array => array_change_key_case(System::getContainer()->get('contao.intl.countries')->getCountries()),
             'eval' => [
                 'includeBlankOption' => true,
                 'tl_class' => 'w50',
@@ -678,24 +678,30 @@ class tl_dlh_googlemaps_elements extends Backend
                     if ($objElement->markerAction === 'LINK') {
                         $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['palettes']['MARKERSIMPLE'] =
                             $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['palettes']['MARKERSIMPLELINK'];
-                    } elseif ($objElement->markerAction === 'INFO') {
+                    }
+                    elseif ($objElement->markerAction === 'INFO') {
                         $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['palettes']['MARKERSIMPLE'] =
                             $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['palettes']['MARKERSIMPLEINFO'];
                     }
-                } elseif ($objElement->markerType === 'ICON') {
+                }
+                elseif ($objElement->markerType === 'ICON') {
                     if ($objElement->markerAction === 'LINK') {
                         $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['palettes']['MARKERICON'] = $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['palettes']['MARKERICONLINK'];
-                    } elseif ($objElement->markerAction === 'INFO') {
+                    }
+                    elseif ($objElement->markerAction === 'INFO') {
                         $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['palettes']['MARKERICON'] = $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['palettes']['MARKERICONINFO'];
                     }
                 }
-            } elseif ($objElement->type !== 'INFOWINDOW' && $objElement->type !== 'POLYLINE') {
+            }
+            elseif ($objElement->type !== 'INFOWINDOW' && $objElement->type !== 'POLYLINE') {
                 if ($objElement->type === 'KML') {
                     $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['palettes'][$objElement->type] = $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['palettes']['KML'];
-                } elseif ($objElement->markerAction === 'LINK') {
+                }
+                elseif ($objElement->markerAction === 'LINK') {
                     $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['palettes'][$objElement->type] =
                         $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['palettes'][$objElement->type . 'LINK'];
-                } elseif ($objElement->markerAction === 'INFO') {
+                }
+                elseif ($objElement->markerAction === 'INFO') {
                     $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['palettes'][$objElement->type] =
                         $GLOBALS['TL_DCA']['tl_dlh_googlemaps_elements']['palettes'][$objElement->type . 'INFO'];
                 }

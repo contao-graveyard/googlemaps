@@ -114,7 +114,8 @@ class GoogleMap extends Frontend
             $arrMap['mapSize']['width'] = 'width:' . (is_numeric($arrMap['mapSize'][0]) ? (int) ($arrMap['mapSize'][0]) . 'px' : $arrMap['mapSize'][0]) . ';';
             $arrMap['mapSize']['height'] = 'height:' . (is_numeric($arrMap['mapSize'][1]) ? (int) ($arrMap['mapSize'][1]) . 'px' : $arrMap['mapSize'][1]) . ';';
             $arrMap['mapSize']['padding'] = '';
-        } else {
+        }
+        else {
             $arrMap['mapSize'][0] = (int) $arrMap['mapSize'][0];
             $arrMap['mapSize'][1] = (int) $arrMap['mapSize'][1];
 
@@ -186,7 +187,8 @@ class GoogleMap extends Frontend
 
         if (\is_array($objLayout->framework) && \count($objLayout->framework) > 0) {
             $GLOBALS['TL_FRAMEWORK_CSS'][] = 'bundles/contaograveyardgooglemaps/css/frontend.css';
-        } else {
+        }
+        else {
             $GLOBALS['TL_CSS'][] = 'bundles/contaograveyardgooglemaps/css/frontend.css';
         }
     }
@@ -220,13 +222,15 @@ class GoogleMap extends Frontend
 
         if (!$arrElement['iconAnchor'][0] || $arrElement['iconAnchor'][0] === 0) {
             $arrElement['iconAnchor'][0] = floor($arrElement['iconSize'][0] / 2);
-        } else {
+        }
+        else {
             $arrElement['iconAnchor'][0] = floor($arrElement['iconSize'][0] / 2) + $arrElement['iconAnchor'][0];
         }
 
         if (!$arrElement['iconAnchor'][1] || $arrElement['iconAnchor'][1] === 0) {
             $arrElement['iconAnchor'][1] = floor($arrElement['iconSize'][1] / 2);
-        } else {
+        }
+        else {
             $arrElement['iconAnchor'][1] = floor($arrElement['iconSize'][1] / 2) + $arrElement['iconAnchor'][1];
         }
 
@@ -281,7 +285,8 @@ class GoogleMap extends Frontend
                     $arrElement['iconSRC'] =
                         FilesModel::findByUuid($arrElement['iconSRC'])->path;
                     self::$arrMarkers['icon:' . rawurlencode(Environment::get('base') . $arrElement['iconSRC']) . '|shadow:false|'][] = $arrElement['singleCoords'];
-                } else {
+                }
+                else {
                     $arrElement['staticMapPart'] = '&amp;markers=' . $arrElement['singleCoords'];
                 }
                 break;

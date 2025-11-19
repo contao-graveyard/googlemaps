@@ -42,7 +42,8 @@ class GeoCode
 
             if ($arrCoords) {
                 $strValue = $arrCoords['lat'] . ',' . $arrCoords['lng'];
-            } elseif (\function_exists('curl_init')) {
+            }
+            elseif (\function_exists('curl_init')) {
                 $strValue = self::geoCodeCurl($strAddress, $strCountry, $key);
             }
         }
@@ -66,10 +67,12 @@ class GeoCode
                 if (!Input::$strAction($strIdParam)) {
                     // how Metamodels do it on creation, otherwise save twice to get coords
                     $arrAddress[] = Input::get('act') === 'create' ? Input::post(\sprintf($strField, 'b')) : '';
-                } else {
+                }
+                else {
                     $arrAddress[] = Input::post(\sprintf($strField, Input::$strAction($strIdParam)));
                 }
-            } else {
+            }
+            else {
                 $arrAddress[] = Input::post($strField);
             }
         }
@@ -132,14 +135,14 @@ class GeoCode
      */
     protected static function errorHandler(\SimpleXMLElement|null $strStatus, \SimpleXMLElement|null $strMessage): void
     {
-        if ($strStatus === null || $strStatus === '' || $strStatus === '0' || $strStatus === 'OK') {
+        if (\in_array($strStatus, [null, '', '0', 'OK'], true)) {
             return;
         }
 
         $arrErrorMessages = ['ZERO_RESULTS', 'OVER_QUERY_LIMIT', 'REQUEST_DENIED', 'INVALID_REQUEST'];
 
         if (\in_array($strStatus, $arrErrorMessages, true)) {
-            Message::addError($strStatus . ($strMessage !== null && $strMessage !== '' && $strMessage !== '0' ? ' (' . $strMessage . ')' : ''));
+            Message::addError($strStatus . (\in_array($strMessage, [null, '', '0'], true) ? '' : ' (' . $strMessage . ')'));
         }
     }
 }

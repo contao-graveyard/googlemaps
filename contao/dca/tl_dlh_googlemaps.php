@@ -134,7 +134,7 @@ $GLOBALS['TL_DCA']['tl_dlh_googlemaps'] = [
             'filter' => true,
             'sorting' => true,
             'inputType' => 'select',
-            'options_callback' => static fn () => array_change_key_case(System::getContainer()->get('contao.intl.countries')->getCountries()),
+            'options_callback' => static fn (): array => array_change_key_case(System::getContainer()->get('contao.intl.countries')->getCountries()),
             'eval' => [
                 'includeBlankOption' => true,
                 'tl_class' => 'w50',
@@ -571,10 +571,11 @@ class tl_dlh_googlemaps extends Backend
             return;
         }
 
-        // Set root IDs
+        // Set root ids
         if (empty($user->dlh_googlemapss) || !is_array($user->dlh_googlemapss)) {
             $root = [0];
-        } else {
+        }
+        else {
             $root = $user->dlh_googlemapss;
         }
 
